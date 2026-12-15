@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff8f2"><meta name="description" content="A little place for big birthday wishes.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Birthday Celebrations</title>
+<style>
+:root{--ink:#34252b;--muted:#786a70;--rose:#b75e70;--paper:#fffaf6;--line:#f0e3df}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff7f1,#f8eef0);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+main{max-width:960px;margin:auto;padding:42px 20px 64px}.top{text-align:center;margin:12px auto 34px}.eyebrow{font:600 11px/1.5 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--rose)}h1{font-size:clamp(36px,7vw,64px);font-weight:500;margin:12px 0 8px}.intro{font:15px/1.7 Arial,sans-serif;color:var(--muted);margin:0}
+.posts{display:grid;gap:24px}.post{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 18px 55px #6e43500d}.post-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.9fr);min-height:390px}.copy{padding:clamp(26px,5vw,54px);display:flex;flex-direction:column;justify-content:center}.date{font:600 11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--rose)}h2{font-size:clamp(32px,5vw,48px);font-weight:500;line-height:1.05;margin:16px 0}.message{font:16px/1.8 Arial,sans-serif;color:#66575d;white-space:pre-line}.photo{width:100%;height:100%;min-height:300px;object-fit:cover;background:#f3e4e2}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{border:1px solid #d8aab2;background:#fff;color:#8e4658;border-radius:30px;padding:11px 18px;font:600 13px Arial,sans-serif;cursor:pointer}.btn.primary{background:#a95468;color:white;border-color:#a95468}.empty{text-align:center;padding:65px 25px;background:#ffffffb8;border:1px solid var(--line);border-radius:24px}.empty h2{font-size:30px}.empty p{font:15px/1.7 Arial,sans-serif;color:var(--muted)}footer{text-align:center;font:12px Arial,sans-serif;color:#95858a;margin-top:36px}
+@media(max-width:680px){main{padding:28px 14px 45px}.post-inner{grid-template-columns:1fr}.photo{grid-row:1;height:290px;min-height:0}.copy{padding:28px}}
+</style></head>
+<body><main><header class="top"><div class="eyebrow">A little celebration, just for you</div><h1>Birthday Celebrations</h1><p class="intro">Thoughtful wishes for the people who make life special.</p></header><section id="posts" class="posts" aria-live="polite"><div class="empty"><h2>Something lovely is on its way</h2><p>Birthday wishes will appear here when the next celebration is published.</p></div></section><footer>Made with love · Share a little happiness</footer></main>
+<script>
+const DATA_URL='./data/current.json';
+function safeDate(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(items){const root=document.getElementById('posts');if(!Array.isArray(items)||!items.length){root.innerHTML='<div class="empty"><h2>Something lovely is on its way</h2><p>Birthday wishes will appear here when the next celebration is published.</p></div>';return;}root.innerHTML=items.map((p,i)=>'<article class="post"><div class="post-inner"><div class="copy"><div class="date">'+esc(safeDate(p.date))+'</div><h2>Happy Birthday, '+esc(p.name)+'!</h2><div class="message">'+esc(p.message)+'</div><div class="actions"><button class="btn primary" onclick="downloadPost('+i+')">Download wish</button><button class="btn" onclick="sharePost('+i+')">Share</button></div></div><img class="photo" src="'+esc(p.photo)+'" alt="Birthday photo of '+esc(p.name)+'" loading="lazy"></div></article>').join('');window.currentPosts=items;}
+function downloadPost(i){const p=window.currentPosts[i];const a=document.createElement('a');a.href=p.photo;a.download=(p.name||'birthday')+'-birthday-photo';a.target='_blank';a.click();}
+async function sharePost(i){const p=window.currentPosts[i],url=location.href,text='Happy Birthday, '+p.name+'! '+p.message;if(navigator.share){try{await navigator.share({title:'Happy Birthday, '+p.name,text,url});}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+url);alert('Birthday wish copied.');}}
+fetch(DATA_URL+'?v='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(d=>render(d.posts||[])).catch(()=>render([]));
+</script></body></html>
