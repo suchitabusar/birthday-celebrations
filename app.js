@@ -66,17 +66,15 @@
       actionCell.appendChild(download);
 
       // Keep the source image available to the poster generator without showing it publicly.
-      if (post.photo) {
-        const photo = makeElement("img", "photo");
-        photo.crossOrigin = "anonymous";
-        photo.src = post.photo;
-        photo.alt = "";
-        photo.loading = "eager";
-        photo.decoding = "async";
-        photo.setAttribute("aria-hidden", "true");
-        photo.style.display = "none";
-        actionCell.appendChild(photo);
-      }
+      const photo = makeElement("img", "photo");
+      photo.crossOrigin = "anonymous";
+      photo.src = post.photo || "";
+      photo.alt = "";
+      photo.loading = "eager";
+      photo.decoding = "async";
+      photo.setAttribute("aria-hidden", "true");
+      photo.style.display = "none";
+      actionCell.appendChild(photo);
 
       row.appendChild(actionCell);
       tbody.appendChild(row);
