@@ -35,6 +35,10 @@ jobs:
               if (birthday.month, birthday.day) == (today.month, today.day):
                   todays.append(item)
 
+          if not todays:
+              print("No birthdays today; keeping the latest published post visible.")
+              raise SystemExit(0)
+
           current_path.write_text(
               json.dumps({"published_for": today.isoformat(), "posts": todays}, ensure_ascii=False, indent=2) + "\\n",
               encoding="utf-8"
