@@ -199,9 +199,11 @@
       { name: "Midnight Luxe", layout: "midnight", bg: "#171a32", panel: "#242846", ink: "#fff7e8", accent: "#e8b85f", soft: "#42456c", detail: "#f18baa" },
       { name: "Botanical Garden", layout: "garden", bg: "#edf4e9", panel: "#fffdf5", ink: "#254a3b", accent: "#b15e78", soft: "#d8e5ce", detail: "#b38b43" },
       { name: "Retro Confetti", layout: "retro", bg: "#fff0cf", panel: "#fffaf0", ink: "#592a45", accent: "#e54c43", soft: "#ffd99c", detail: "#326e69" },
-      { name: "Lavender Minimal", layout: "minimal", bg: "#f0eaff", panel: "#fffefe", ink: "#40305f", accent: "#7956c8", soft: "#ded2fa", detail: "#d28aa8" }
+      { name: "Lavender Minimal", layout: "minimal", bg: "#f0eaff", panel: "#fffefe", ink: "#40305f", accent: "#7956c8", soft: "#ded2fa", detail: "#d28aa8" },
+      { name: "Jaipur Floral Palace", layout: "jaipur", bg: "#fff3e2", panel: "#fffaf1", ink: "#54284f", accent: "#d62f76", soft: "#f8d5d7", detail: "#bd873a" }
     ];
-    const design = designs[seed % designs.length];
+    const requestedStyle = post.poster_style;
+    const design = designs.find((item) => item.layout === requestedStyle) || designs[seed % designs.length];
     const name = String(post.name || "Birthday Star");
     const photo = document.querySelectorAll(".photo")[index];
     const hasPhoto = photo && photo.complete && photo.naturalWidth > 0;
@@ -441,6 +443,114 @@
       context.fillStyle = design.accent;
       context.font = "900 24px Arial";
       context.fillText("PARTY • LAUGH • REPEAT", 540, 1260);
+    } else if (design.layout === "jaipur") {
+      // Jaipur-inspired floral poster: ornate arch, framed portrait and palace silhouette.
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+
+      // Delicate double border and arch.
+      roundedBox(52, 52, 976, 1246, 26, design.panel, "#e7c99e");
+      context.strokeStyle = design.detail;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(545, 90);
+      context.bezierCurveTo(290, 90, 275, 270, 275, 370);
+      context.lineTo(275, 890);
+      context.bezierCurveTo(275, 1030, 410, 1080, 540, 1080);
+      context.bezierCurveTo(670, 1080, 805, 1030, 805, 890);
+      context.lineTo(805, 370);
+      context.bezierCurveTo(805, 270, 790, 90, 545, 90);
+      context.stroke();
+
+      // Floral clusters with small petals.
+      function flower(cx, cy, radius, petalColor, centerColor) {
+        for (let petal = 0; petal < 8; petal += 1) {
+          const angle = (Math.PI * 2 * petal) / 8;
+          context.save();
+          context.translate(cx + Math.cos(angle) * radius * 0.55, cy + Math.sin(angle) * radius * 0.55);
+          context.rotate(angle);
+          context.beginPath();
+          context.ellipse(0, 0, radius * 0.28, radius * 0.52, 0, 0, Math.PI * 2);
+          context.fillStyle = petalColor;
+          context.fill();
+          context.restore();
+        }
+        context.beginPath();
+        context.arc(cx, cy, radius * 0.2, 0, Math.PI * 2);
+        context.fillStyle = centerColor;
+        context.fill();
+      }
+
+      flower(130, 150, 44, "#d92f75", "#e7b54b");
+      flower(214, 206, 32, "#ee6b9a", "#c28a3d");
+      flower(930, 155, 42, "#d92f75", "#e7b54b");
+      flower(855, 225, 30, "#ee6b9a", "#c28a3d");
+      flower(120, 1140, 36, "#d92f75", "#e7b54b");
+      flower(954, 1135, 36, "#d92f75", "#e7b54b");
+
+      // Top label.
+      roundedBox(315, 105, 450, 52, 26, "#fff0f1", "#efc0cb");
+      context.fillStyle = design.ink;
+      context.font = "700 20px Arial";
+      context.fillText("A JAIPUR-INSPIRED CELEBRATION", 540, 131);
+
+      // Portrait frame at left.
+      context.save();
+      context.translate(300, 520);
+      context.rotate(-0.035);
+      roundedBox(-205, -260, 410, 520, 12, "#ffffff", "#e8d5bd");
+      context.restore();
+      drawPhoto(108, 270, 384, 500, "square");
+
+      // Birthday headline and name on the right.
+      context.textAlign = "left";
+      context.font = "italic 66px Georgia";
+      context.fillStyle = design.ink;
+      context.fillText("Happy", 570, 310);
+      context.fillText("Birthday,", 570, 390);
+      drawName(570, 490, 420, 64, "left");
+
+      // Brush-stroke style backing behind the message.
+      context.save();
+      context.translate(775, 720);
+      context.rotate(-0.035);
+      roundedBox(-220, -125, 440, 260, 24, "#fce4e2", null);
+      context.restore();
+      drawMessage(775, 625, 390, 260, "center");
+
+      // Palace silhouette along the bottom.
+      context.strokeStyle = "#c7a16b";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.moveTo(100, 1010);
+      context.lineTo(980, 1010);
+      context.stroke();
+      [180, 340, 540, 740, 900].forEach((x, i) => {
+        const base = i % 2 === 0 ? 1008 : 1020;
+        context.strokeStyle = "#c7a16b";
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(x - 58, base);
+        context.lineTo(x - 58, base - 54);
+        context.quadraticCurveTo(x, base - 116, x + 58, base - 54);
+        context.lineTo(x + 58, base);
+        context.stroke();
+        context.beginPath();
+        context.arc(x, base - 100, 17, Math.PI, 0);
+        context.stroke();
+        context.moveTo(x, base - 117);
+        context.lineTo(x, base - 145);
+        context.stroke();
+        context.beginPath();
+        context.arc(x, base - 150, 5, 0, Math.PI * 2);
+        context.fillStyle = design.detail;
+        context.fill();
+      });
+
+      drawDate(540, 1150, 620);
+      context.fillStyle = design.accent;
+      context.font = "italic 31px Georgia";
+      context.fillText("Bloom, celebrate and make beautiful memories", 540, 1240);
     } else {
       context.textAlign = "center";
       context.textBaseline = "middle";
