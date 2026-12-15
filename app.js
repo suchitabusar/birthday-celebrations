@@ -34,44 +34,57 @@
     currentPosts = Array.isArray(posts) ? posts : [];
 
     if (currentPosts.length === 0) {
-      showEmpty();
+      showEmpty("No birthday wishes are published right now.");
       return;
     }
 
-    currentPosts.forEach((post, index) => {
-      const article = makeElement("article", "post");
-      const inner = makeElement("div", "post-inner");
-      const copy = makeElement("div", "copy");
-      const date = makeElement("div", "date", "🎂 " + displayDate(post.date));
-      const heading = makeElement("h2");
-      heading.appendChild(document.createTextNode("Happy Birthday, "));
-      heading.appendChild(makeElement("span", "", (post.name || "Birthday Star") + "!"));
-      const message = makeElement("div", "message", post.message || "");
-      const tag = makeElement("div", "party-tag", "Today we celebrate YOU! ✨");
-      const actions = makeElement("div", "actions");
-      const download = makeElement("button", "btn primary", "⬇ Download wish");
-      const share = makeElement("button", "btn secondary", "Share the fun ↗");
+    const wrapper = makeElement("div", "birthday-table-wrap");
+    const table = makeElement("table", "birthday-table");
+    table.setAttribute("aria-label", "Birthday list");
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
 
-      download.type = "button";
-      share.type = "button";
-      download.addEventListener("click", () => downloadPost(index));
-      share.addEventListener("click", () => sharePost(index));
-
-      actions.append(download, share);
-      copy.append(date, heading, message, tag, actions);
-
-      const photoWrap = makeElement("div", "photo-wrap");
-      const photo = makeElement("img", "photo");
-      photo.crossOrigin = "anonymous";
-      photo.src = post.photo || "";
-      photo.alt = "Birthday photo of " + (post.name || "Birthday Star");
-      photo.loading = "lazy";
-      photoWrap.appendChild(photo);
-
-      inner.append(copy, photoWrap);
-      article.appendChild(inner);
-      postsRoot.appendChild(article);
+    ["Name", "Date of Birth", "Download"].forEach((label) => {
+      headerRow.appendChild(makeElement("th", "", label));
     });
+    thead.appendChild(headerRow);
+
+    const tbody = document.createElement("tbody");
+    currentPosts.forEach((post, index) => {
+      const row = document.createElement("tr");
+      row.appendChild(makeElement("td", "birthday-name", post.name || "Birthday Star"));
+      row.appendChild(makeElement("td", "birthday-date", displayDate(post.date)));
+
+      const actionCell = makeElement("td", "birthday-download-cell");
+      const download = makeElement("a", "birthday-download-link", "Download poster");
+      download.href = "#";
+      download.setAttribute("aria-label", "Download birthday poster for " + (post.name || "Birthday Star"));
+      download.addEventListener("click", (event) => {
+        event.preventDefault();
+        downloadPost(index);
+      });
+      actionCell.appendChild(download);
+
+      // Keep the source image available to the poster generator without showing it publicly.
+      if (post.photo) {
+        const photo = makeElement("img", "photo");
+        photo.crossOrigin = "anonymous";
+        photo.src = post.photo;
+        photo.alt = "";
+        photo.loading = "eager";
+        photo.decoding = "async";
+        photo.setAttribute("aria-hidden", "true");
+        photo.style.display = "none";
+        actionCell.appendChild(photo);
+      }
+
+      row.appendChild(actionCell);
+      tbody.appendChild(row);
+    });
+
+    table.append(thead, tbody);
+    wrapper.appendChild(table);
+    postsRoot.appendChild(wrapper);
   }
 
   function roundedRect(context, x, y, width, height, radius) {
@@ -206,6 +219,15 @@
     const design = designs.find((item) => item.layout === requestedStyle) || designs[seed % designs.length];
     const name = String(post.name || "Birthday Star");
     const photo = document.querySelectorAll(".photo")[index];
+    if (photo && !photo.complete) {
+      await Promise.race([
+        new Promise((resolve) => {
+          photo.addEventListener("load", resolve, { once: true });
+          photo.addEventListener("error", resolve, { once: true });
+        }),
+        new Promise((resolve) => setTimeout(resolve, 7000))
+      ]);
+    }
     const hasPhoto = photo && photo.complete && photo.naturalWidth > 0;
 
     function roundedBox(x, y, w, h, radius, fill, stroke) {
