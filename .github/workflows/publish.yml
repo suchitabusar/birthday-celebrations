@@ -22,6 +22,7 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import os
           from datetime import datetime
           from pathlib import Path
           from zoneinfo import ZoneInfo
@@ -41,7 +42,7 @@ jobs:
 
           if not todays:
               print("No birthdays today; keeping the latest published post visible.")
-              with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("has_birthdays=false\\n")
               raise SystemExit(0)
 
