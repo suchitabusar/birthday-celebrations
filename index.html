@@ -7,12 +7,14 @@
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 let oneSignalReady = false;
+let oneSignalClient = null;
 OneSignalDeferred.push(async function(OneSignal) {
   await OneSignal.init({
     appId: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a",
     serviceWorkerPath: "./OneSignalSDKWorker.js",
     serviceWorkerParam: { scope: "./" }
   });
+  oneSignalClient = OneSignal;
   oneSignalReady = true;
   const status = document.getElementById("notification-status");
   const button = document.getElementById("enable-notifications");
@@ -34,10 +36,9 @@ document.addEventListener("DOMContentLoaded", function() {
       status.textContent = "Notifications are blocked in your device settings. Please allow them there and try again."; return;
     }
     try {
-      OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.Notifications.requestPermission();
-      });
-      status.textContent = "Please follow the notification permission prompt.";
+      await oneSignalClient.Notifications.requestPermission();
+      status.textContent = Notification.permission === "granted" ? "Great! Notifications are enabled on this device." : "No permission was given. You can try again from your device settings.";
+      if (Notification.permission === "granted") { button.textContent = "Notifications enabled"; button.disabled = true; }
     } catch (e) { status.textContent = "We couldn't enable notifications just now. Please try again."; }
   });
 });
