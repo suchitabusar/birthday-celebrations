@@ -444,25 +444,27 @@
       context.font = "900 24px Arial";
       context.fillText("PARTY • LAUGH • REPEAT", 540, 1260);
     } else if (design.layout === "jaipur") {
-      // Jaipur-inspired floral poster: ornate arch, framed portrait and palace silhouette.
+      // Premium Jaipur floral layout: one strong portrait, clear name and readable message.
       context.textAlign = "center";
       context.textBaseline = "middle";
 
-      // Delicate double border and arch.
-      roundedBox(52, 52, 976, 1246, 26, design.panel, "#e7c99e");
-      context.strokeStyle = design.detail;
-      context.lineWidth = 3;
-      context.beginPath();
-      context.moveTo(545, 90);
-      context.bezierCurveTo(290, 90, 275, 270, 275, 370);
-      context.lineTo(275, 890);
-      context.bezierCurveTo(275, 1030, 410, 1080, 540, 1080);
-      context.bezierCurveTo(670, 1080, 805, 1030, 805, 890);
-      context.lineTo(805, 370);
-      context.bezierCurveTo(805, 270, 790, 90, 545, 90);
+      // Warm paper backdrop with a fine double border.
+      roundedBox(52, 52, 976, 1246, 30, "#fffaf1", "#e6c99b");
+      roundedRect(context, 68, 68, 944, 1214, 22);
+      context.strokeStyle = "#f1dfc2";
+      context.lineWidth = 2;
       context.stroke();
 
-      // Floral clusters with small petals.
+      // Soft ornamental arch behind the title, kept deliberately subtle.
+      context.beginPath();
+      context.moveTo(220, 395);
+      context.bezierCurveTo(220, 180, 365, 110, 540, 110);
+      context.bezierCurveTo(715, 110, 860, 180, 860, 395);
+      context.strokeStyle = "#ecd7b2";
+      context.lineWidth = 3;
+      context.stroke();
+
+      // Hand-drawn floral corner ornaments.
       function flower(cx, cy, radius, petalColor, centerColor) {
         for (let petal = 0; petal < 8; petal += 1) {
           const angle = (Math.PI * 2 * petal) / 8;
@@ -470,87 +472,113 @@
           context.translate(cx + Math.cos(angle) * radius * 0.55, cy + Math.sin(angle) * radius * 0.55);
           context.rotate(angle);
           context.beginPath();
-          context.ellipse(0, 0, radius * 0.28, radius * 0.52, 0, 0, Math.PI * 2);
+          context.ellipse(0, 0, radius * 0.27, radius * 0.48, 0, 0, Math.PI * 2);
           context.fillStyle = petalColor;
           context.fill();
           context.restore();
         }
         context.beginPath();
-        context.arc(cx, cy, radius * 0.2, 0, Math.PI * 2);
+        context.arc(cx, cy, radius * 0.19, 0, Math.PI * 2);
         context.fillStyle = centerColor;
         context.fill();
       }
 
-      flower(130, 150, 44, "#d92f75", "#e7b54b");
-      flower(214, 206, 32, "#ee6b9a", "#c28a3d");
-      flower(930, 155, 42, "#d92f75", "#e7b54b");
-      flower(855, 225, 30, "#ee6b9a", "#c28a3d");
-      flower(120, 1140, 36, "#d92f75", "#e7b54b");
-      flower(954, 1135, 36, "#d92f75", "#e7b54b");
-
-      // Top label.
-      roundedBox(315, 105, 450, 52, 26, "#fff0f1", "#efc0cb");
-      context.fillStyle = design.ink;
-      context.font = "700 20px Arial";
-      context.fillText("A JAIPUR-INSPIRED CELEBRATION", 540, 131);
-
-      // Portrait frame at left.
-      context.save();
-      context.translate(300, 520);
-      context.rotate(-0.035);
-      roundedBox(-205, -260, 410, 520, 12, "#ffffff", "#e8d5bd");
-      context.restore();
-      drawPhoto(108, 270, 384, 500, "square");
-
-      // Birthday headline and name on the right.
-      context.textAlign = "left";
-      context.font = "italic 66px Georgia";
-      context.fillStyle = design.ink;
-      context.fillText("Happy", 570, 310);
-      context.fillText("Birthday,", 570, 390);
-      drawName(570, 490, 420, 64, "left");
-
-      // Brush-stroke style backing behind the message.
-      context.save();
-      context.translate(775, 720);
-      context.rotate(-0.035);
-      roundedBox(-220, -125, 440, 260, 24, "#fce4e2", null);
-      context.restore();
-      drawMessage(775, 625, 390, 260, "center");
-
-      // Palace silhouette along the bottom.
-      context.strokeStyle = "#c7a16b";
-      context.lineWidth = 4;
-      context.beginPath();
-      context.moveTo(100, 1010);
-      context.lineTo(980, 1010);
-      context.stroke();
-      [180, 340, 540, 740, 900].forEach((x, i) => {
-        const base = i % 2 === 0 ? 1008 : 1020;
-        context.strokeStyle = "#c7a16b";
-        context.lineWidth = 3;
+      function leaf(x, y, rotation, color) {
+        context.save();
+        context.translate(x, y);
+        context.rotate(rotation);
         context.beginPath();
-        context.moveTo(x - 58, base);
-        context.lineTo(x - 58, base - 54);
-        context.quadraticCurveTo(x, base - 116, x + 58, base - 54);
-        context.lineTo(x + 58, base);
-        context.stroke();
-        context.beginPath();
-        context.arc(x, base - 100, 17, Math.PI, 0);
-        context.stroke();
-        context.moveTo(x, base - 117);
-        context.lineTo(x, base - 145);
-        context.stroke();
-        context.beginPath();
-        context.arc(x, base - 150, 5, 0, Math.PI * 2);
-        context.fillStyle = design.detail;
+        context.ellipse(0, 0, 11, 24, 0, 0, Math.PI * 2);
+        context.fillStyle = color;
         context.fill();
-      });
+        context.restore();
+      }
 
-      drawDate(540, 1150, 620);
+      flower(126, 132, 34, "#d94b7d", "#d6a64f");
+      flower(185, 186, 23, "#efa0b3", "#d6a64f");
+      flower(954, 132, 34, "#d94b7d", "#d6a64f");
+      flower(895, 186, 23, "#efa0b3", "#d6a64f");
+      leaf(142, 195, -0.65, "#9aaa7a");
+      leaf(915, 202, 0.65, "#9aaa7a");
+
+      // Header and headline.
+      roundedBox(330, 105, 420, 48, 24, "#fff0f2", "#edc6ca");
+      context.fillStyle = design.ink;
+      context.font = "700 19px Arial";
+      context.fillText("A JAIPUR-INSPIRED CELEBRATION", 540, 129);
+
+      context.fillStyle = design.ink;
+      context.font = "italic 76px Georgia";
+      context.fillText("Happy Birthday", 540, 220);
+
+      const nameSize = fitText(context, name, 850, 88, 42, "700");
+      context.font = "700 " + nameSize + "px Arial";
       context.fillStyle = design.accent;
-      context.font = "italic 31px Georgia";
+      context.fillText(name, 540, 318);
+
+      // Small gold divider.
+      context.beginPath();
+      context.moveTo(365, 365);
+      context.lineTo(715, 365);
+      context.strokeStyle = design.detail;
+      context.lineWidth = 3;
+      context.stroke();
+      context.beginPath();
+      context.arc(540, 365, 7, 0, Math.PI * 2);
+      context.fillStyle = design.accent;
+      context.fill();
+
+      // Large, centred portrait in a clean white photo frame.
+      const frameX = 265;
+      const frameY = 400;
+      const frameW = 550;
+      const frameH = 445;
+
+      context.save();
+      context.shadowColor = "rgba(80, 48, 65, 0.18)";
+      context.shadowBlur = 26;
+      context.shadowOffsetY = 12;
+      roundedBox(frameX, frameY, frameW, frameH, 28, "#ffffff", null);
+      context.restore();
+
+      roundedRect(context, frameX + 12, frameY + 12, frameW - 24, frameH - 24, 20);
+      context.fillStyle = "#f4e7db";
+      context.fill();
+
+      if (hasPhoto) {
+        // Use contain, not crop, so the birthday person's face is not cut off.
+        const inset = 25;
+        const maxW = frameW - inset * 2;
+        const maxH = frameH - inset * 2;
+        const scale = Math.min(maxW / photo.naturalWidth, maxH / photo.naturalHeight);
+        const drawW = photo.naturalWidth * scale;
+        const drawH = photo.naturalHeight * scale;
+        const drawX = frameX + (frameW - drawW) / 2;
+        const drawY = frameY + (frameH - drawH) / 2;
+        context.save();
+        roundedRect(context, frameX + 13, frameY + 13, frameW - 26, frameH - 26, 18);
+        context.clip();
+        context.drawImage(photo, drawX, drawY, drawW, drawH);
+        context.restore();
+      } else {
+        context.fillStyle = design.accent;
+        context.font = "700 150px Georgia";
+        context.fillText(name.trim().charAt(0).toUpperCase(), 540, 620);
+      }
+
+      // Message sits in its own full-width panel, never over the photograph.
+      roundedBox(135, 885, 810, 190, 26, "#fff0f1", "#f1d1d0");
+      drawMessage(540, 918, 730, 140, "center");
+
+      // Date and closing line.
+      drawDate(540, 1150, 590);
+      context.fillStyle = design.accent;
+      context.font = "italic 27px Georgia";
       context.fillText("Bloom, celebrate and make beautiful memories", 540, 1240);
+
+      // Small floral accents below the date.
+      flower(110, 1195, 24, "#efa0b3", "#d6a64f");
+      flower(970, 1195, 24, "#efa0b3", "#d6a64f");
     } else {
       context.textAlign = "center";
       context.textBaseline = "middle";
