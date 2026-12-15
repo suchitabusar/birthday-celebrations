@@ -194,190 +194,38 @@
       ]);
     }
 
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
-    if (!context) {
-      alert("Your browser cannot create the birthday image. Please try another browser.");
+    if (!window.BirthdayPosterRenderer || typeof window.BirthdayPosterRenderer.render !== "function") {
+      alert("The poster renderer did not load. Please refresh the page and try again.");
       return;
     }
-    canvas.width = 1080;
-    canvas.height = 1350;
 
-    // Each person gets a stable colour treatment, based on their name and date.
-    const seedText = String(post.name || "Birthday Star") + "|" + String(post.date || "");
-    let seed = 2166136261;
-    for (let i = 0; i < seedText.length; i += 1) {
-      seed ^= seedText.charCodeAt(i);
-      seed = Math.imul(seed, 16777619);
-    }
-    seed >>>= 0;
-
-    const palettes = [
-      { accent: "#d73578", ink: "#4b233e", gold: "#b7833f", tint: null },
-      { accent: "#8751b8", ink: "#39264f", gold: "#b78a55", tint: "rgba(150,112,210,.11)" },
-      { accent: "#c95c64", ink: "#522e45", gold: "#ba884b", tint: "rgba(230,128,120,.10)" },
-      { accent: "#397d76", ink: "#244d48", gold: "#b38a4d", tint: "rgba(98,155,139,.12)" }
-    ];
-    const paletteIndex = post.poster_style === "jaipur" ? 0 : seed % palettes.length;
-    const palette = palettes[paletteIndex];
-
-    // Load the illustrated background from the same GitHub Pages site.
-    const background = new Image();
-    background.src = new URL("assets/jaipur-poster-background.svg", document.baseURI).toString();
+    let canvas;
     try {
-      if (background.decode) {
-        await background.decode();
-      } else {
-        await new Promise((resolve, reject) => {
-          background.onload = resolve;
-          background.onerror = () => reject(new Error("Poster background could not be loaded."));
-        });
-      }
+      canvas = await window.BirthdayPosterRenderer.render(post, photo);
     } catch (error) {
-      console.error("Poster background failed:", error);
-      alert("The illustrated poster template could not be loaded. Please refresh the website and try again.");
+      console.error("Birthday poster generation failed:", error);
+      alert("The birthday poster could not be created: " + (error && error.message ? error.message : "Please refresh and try again."));
       return;
     }
-
-    context.drawImage(background, 0, 0, 1080, 1350);
-    if (palette.tint) {
-      context.save();
-      context.globalCompositeOperation = "soft-light";
-      context.fillStyle = palette.tint;
-      context.fillRect(0, 0, 1080, 1350);
-      context.restore();
-    }
-
-    // Place the actual birthday photo into the tilted Polaroid frame.
-    context.save();
-    context.beginPath();
-    context.moveTo(58, 307);
-    context.lineTo(500, 275);
-    context.lineTo(535, 820);
-    context.lineTo(93, 850);
-    context.closePath();
-    context.clip();
-
-    if (photo && photo.complete && photo.naturalWidth > 0) {
-      const x = 55;
-      const y = 272;
-      const w = 485;
-      const h = 585;
-      const scale = Math.max(w / photo.naturalWidth, h / photo.naturalHeight);
-      const drawW = photo.naturalWidth * scale;
-      const drawH = photo.naturalHeight * scale;
-      context.drawImage(photo, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);
-    } else {
-      const fallback = context.createLinearGradient(60, 300, 520, 850);
-      fallback.addColorStop(0, "#f7cadd");
-      fallback.addColorStop(1, "#ded2f4");
-      context.fillStyle = fallback;
-      context.fillRect(55, 272, 485, 585);
-      context.fillStyle = palette.accent;
-      context.font = "bold 170px Georgia";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(String(post.name || "B").trim().charAt(0).toUpperCase(), 300, 565);
-    }
-    context.restore();
-
-    // Brand and greeting.
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillStyle = palette.ink;
-    context.font = "bold 35px Georgia";
-    context.fillText("FBS WISHES", 800, 100);
-
-    context.font = "italic 80px Georgia";
-    context.fillText("Happy", 805, 204);
-    context.fillText("Birthday,", 805, 286);
 
     const name = String(post.name || "Birthday Star");
-    const nameFontSize = fitText(context, name + "!", 420, 110, 52, "italic bold");
-    context.font = "italic bold " + nameFontSize + "px Georgia";
-    context.fillStyle = palette.accent;
-    context.fillText(name + "!", 805, 378);
-
-    context.beginPath();
-    context.moveTo(655, 430);
-    context.quadraticCurveTo(805, 454, 955, 430);
-    context.strokeStyle = palette.gold;
-    context.lineWidth = 4;
-    context.stroke();
-
-    // Keep the complete personal message inside the blush panel.
-    const message = String(post.message || "Wishing you the happiest birthday!");
-    const words = message.trim().split(/\s+/);
-    let messageSize = 27;
-    let messageLines = [];
-    const messageWidth = 382;
-    const messageHeight = 330;
-
-    for (let size = 27; size >= 20; size -= 1) {
-      context.font = "italic " + size + "px Georgia";
-      const lines = [];
-      let line = "";
-      words.forEach((word) => {
-        const candidate = line ? line + " " + word : word;
-        if (line && context.measureText(candidate).width > messageWidth) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = candidate;
-        }
-      });
-      if (line) lines.push(line);
-
-      if (lines.length * (size + 13) <= messageHeight) {
-        messageSize = size;
-        messageLines = lines;
-        break;
-      }
-      if (size === 20) {
-        messageSize = size;
-        messageLines = lines;
-      }
-    }
-
-    context.font = "italic " + messageSize + "px Georgia";
-    context.fillStyle = palette.ink;
-    context.textAlign = "center";
-    context.textBaseline = "top";
-    const lineHeight = messageSize + 13;
-    const messageTop = 512 + Math.max(0, (messageHeight - messageLines.length * lineHeight) / 2);
-    messageLines.forEach((line, lineIndex) => {
-      context.fillText(line, 815, messageTop + lineIndex * lineHeight);
-    });
-
-    // Date in the illustrated ribbon.
-    const dateLabel = displayDate(post.date).toUpperCase();
-    context.font = "bold 30px Georgia";
-    context.fillStyle = palette.ink;
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(dateLabel, 792, 1224);
-
-    const safeName = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-") || "birthday";
+    const safeName = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\\s+/g, "-") || "birthday";
     const filename = safeName + "-birthday-wish.png";
 
-    let dataUrl;
+    let blob;
     try {
-      dataUrl = canvas.toDataURL("image/png");
+      blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Image export failed.")), "image/png");
+      });
     } catch (error) {
       console.error("Poster export failed:", error);
-      alert("The photo could not be added to the poster. Please check that the photo is hosted on the website or allows image export.");
+      alert("The poster could not be saved. Please try again.");
       return;
     }
 
-    // Installed Home Screen apps open the native share/save sheet.
     if (isHomeScreenApp()) {
       try {
-        const base64 = dataUrl.split(",")[1];
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        const imageFile = new File([bytes], filename, { type: "image/png" });
-
+        const imageFile = new File([blob], filename, { type: "image/png" });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
           try {
             await navigator.share({
@@ -387,27 +235,28 @@
             });
           } catch (shareError) {
             if (shareError && shareError.name !== "AbortError") {
-              showSaveImagePreview(new Blob([bytes], { type: "image/png" }), filename);
+              showSaveImagePreview(blob, filename);
             }
           }
           return;
         }
-
-        showSaveImagePreview(new Blob([bytes], { type: "image/png" }), filename);
+        showSaveImagePreview(blob, filename);
         return;
       } catch (error) {
         console.error("Home Screen image save failed:", error);
-        alert("The poster was created, but this Home Screen app could not open the save menu. Please use Share and choose Save Image, or open the site in Safari.");
+        alert("The poster was created, but this Home Screen app could not open the save menu. Please open the website in Safari and use Save Image.");
         return;
       }
     }
 
+    const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.download = filename;
-    link.href = dataUrl;
+    link.href = objectUrl;
     document.body.appendChild(link);
     link.click();
     link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
   }
   async function sharePost(index) {
     const post = currentPosts[index];
