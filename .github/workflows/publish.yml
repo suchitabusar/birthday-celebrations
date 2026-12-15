@@ -70,6 +70,15 @@ jobs:
             git push
           fi
 
+      - name: Upload website for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy updated birthday website
+        id: deployment
+        uses: actions/deploy-pages@v4
+
       - name: Send birthday push notification
         if: steps.publish.outputs.has_birthdays == 'true'
         env:
@@ -92,12 +101,3 @@ jobs:
               "contents": {"en": "Open Birthday Celebrations to see today’s special wishes."},
               "url": "https://suchitabusar.github.io/birthday-celebrations/"
             }'
-
-      - name: Upload website for GitHub Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Deploy updated birthday website
-        id: deployment
-        uses: actions/deploy-pages@v4
