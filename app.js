@@ -331,7 +331,7 @@
       context.textBaseline = "middle";
       context.font = "700 21px Arial";
       context.fillStyle = design.detail;
-      context.fillText("FBS WISHES YOU", 540, 105);
+      context.fillText("FBS WISHES", 540, 105);
       context.font = "700 72px Arial";
       context.fillStyle = design.ink;
       context.fillText("HAPPY BIRTHDAY", 540, 210);
@@ -356,7 +356,7 @@
       context.textBaseline = "middle";
       context.font = "700 24px Arial";
       context.fillStyle = design.detail;
-      context.fillText("FBS WISHES YOU", 90, 125);
+      context.fillText("FBS WISHES", 90, 125);
       context.font = "700 76px Arial";
       context.fillStyle = design.ink;
       context.fillText("HAPPY", 90, 240);
@@ -375,7 +375,7 @@
       context.textBaseline = "middle";
       context.font = "700 23px Arial";
       context.fillStyle = design.detail;
-      context.fillText("FBS WISHES YOU", 540, 112);
+      context.fillText("FBS WISHES", 540, 112);
       context.font = "400 68px Georgia";
       context.fillStyle = design.ink;
       context.fillText("A VERY HAPPY", 540, 215);
@@ -399,7 +399,7 @@
       context.textBaseline = "middle";
       context.font = "700 22px Arial";
       context.fillStyle = design.detail;
-      context.fillText("FBS WISHES YOU", 540, 112);
+      context.fillText("FBS WISHES", 540, 112);
       context.font = "700 80px Georgia";
       context.fillStyle = design.ink;
       context.fillText("Happy Birthday", 540, 225);
@@ -420,7 +420,7 @@
       context.textBaseline = "middle";
       context.fillStyle = design.detail;
       context.font = "700 22px Arial";
-      context.fillText("FBS WISHES YOU", 540, 82);
+      context.fillText("FBS WISHES", 540, 82);
       context.save();
       context.translate(540, 170);
       context.rotate(-0.045);
@@ -510,7 +510,7 @@
       roundedBox(330, 105, 420, 48, 24, "#fff0f2", "#edc6ca");
       context.fillStyle = design.ink;
       context.font = "700 19px Arial";
-      context.fillText("FBS WISHES YOU", 540, 129);
+      context.fillText("FBS WISHES", 540, 129);
 
       context.fillStyle = design.ink;
       context.font = "italic 76px Georgia";
@@ -589,7 +589,7 @@
       context.textBaseline = "middle";
       context.font = "700 20px Arial";
       context.fillStyle = design.detail;
-      context.fillText("FBS WISHES YOU", 540, 112);
+      context.fillText("FBS WISHES", 540, 112);
       context.font = "700 76px Arial";
       context.fillStyle = design.ink;
       context.fillText("HAPPY BIRTHDAY", 540, 220);
