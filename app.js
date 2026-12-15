@@ -122,7 +122,53 @@
     return { lines, size };
   }
 
-  function downloadPost(index) {
+  function isHomeScreenApp() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  }
+
+  function showSaveImagePreview(blob, filename) {
+    const existing = document.getElementById("birthday-save-preview");
+    if (existing) existing.remove();
+
+    const objectUrl = URL.createObjectURL(blob);
+    const overlay = document.createElement("div");
+    overlay.id = "birthday-save-preview";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Save birthday poster");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(28,18,38,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow:auto;";
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Close";
+    close.style.cssText = "align-self:flex-end;border:0;border-radius:22px;background:#fff;color:#39244f;font-weight:700;padding:11px 18px;font-size:15px;margin-bottom:12px;";
+    close.addEventListener("click", () => {
+      URL.revokeObjectURL(objectUrl);
+      overlay.remove();
+    });
+
+    const instruction = document.createElement("p");
+    instruction.textContent = "Press and hold the poster, then choose Save to Photos or Save to Files.";
+    instruction.style.cssText = "max-width:520px;color:#fff;text-align:center;font:600 16px/1.5 Arial,sans-serif;margin:0 0 14px;";
+
+    const image = document.createElement("img");
+    image.src = objectUrl;
+    image.alt = filename;
+    image.style.cssText = "display:block;max-width: min(100%, 520px);max-height:72vh;object-fit:contain;border-radius:12px;background:#fff;";
+
+    overlay.append(close, instruction, image);
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) {
+        URL.revokeObjectURL(objectUrl);
+        overlay.remove();
+      }
+    });
+    document.body.appendChild(overlay);
+    close.focus();
+  }
+
+  async function downloadPost(index) {
     const post = currentPosts[index];
     if (!post) return;
 
@@ -257,7 +303,7 @@
       context.fillText(name.toUpperCase(), x, y);
     }
 
-    function drawDate(x, y, maxWidth, align) {
+    function drawDate(x, y, maxWidth) {
       const label = displayDate(post.date).toUpperCase();
       context.font = "700 22px Arial";
       context.textBaseline = "middle";
@@ -268,7 +314,6 @@
       context.fillText(label, x, y);
     }
 
-    // Background and outer frame.
     context.fillStyle = design.bg;
     context.fillRect(0, 0, width, height);
     context.save();
@@ -279,7 +324,6 @@
     context.restore();
     roundedBox(34, 34, 1012, 1282, 38, design.panel, design.soft);
 
-    // Design-specific compositions.
     if (design.layout === "editorial") {
       context.textAlign = "center";
       context.textBaseline = "middle";
@@ -299,7 +343,7 @@
       roundedBox(132, 390, 816, 430, 34, "#ffffff", design.soft);
       drawPhoto(148, 406, 784, 398, "rounded");
       drawMessage(540, 865, 850, 220, "center");
-      drawDate(540, 1155, 540, "center");
+      drawDate(540, 1155, 540);
       context.fillStyle = design.detail;
       context.font = "700 20px Arial";
       context.fillText("MAKE A WISH  •  ENJOY YOUR DAY", 540, 1250);
@@ -319,7 +363,7 @@
       roundedBox(72, 480, 455, 590, 28, "#ffffff", design.soft);
       drawPhoto(88, 496, 423, 558, "rounded");
       drawMessage(565, 530, 405, 460, "left");
-      drawDate(540, 1150, 780, "center");
+      drawDate(540, 1150, 780);
       context.fillStyle = design.detail;
       context.textAlign = "center";
       context.font = "700 20px Arial";
@@ -344,7 +388,7 @@
       context.restore();
       drawPhoto(248, 458, 584, 394, "rounded");
       drawMessage(540, 915, 850, 215, "center");
-      drawDate(540, 1185, 560, "center");
+      drawDate(540, 1185, 560);
       context.fillStyle = design.detail;
       context.font = "700 20px Arial";
       context.fillText("SHINE BRIGHT • THIS DAY IS YOURS", 540, 1265);
@@ -365,7 +409,7 @@
       context.stroke();
       drawPhoto(330, 440, 420, 420, "circle");
       drawMessage(540, 900, 830, 210, "center");
-      drawDate(540, 1172, 560, "center");
+      drawDate(540, 1172, 560);
       context.fillStyle = design.accent;
       context.font = "400 28px Georgia";
       context.fillText("Bloom, sparkle and enjoy every moment", 540, 1265);
@@ -393,7 +437,7 @@
       context.fillStyle = design.detail;
       context.fillText("GOOD TIMES START NOW", 540, 895);
       drawMessage(540, 940, 850, 190, "center");
-      drawDate(540, 1180, 560, "center");
+      drawDate(540, 1180, 560);
       context.fillStyle = design.accent;
       context.font = "900 24px Arial";
       context.fillText("PARTY • LAUGH • REPEAT", 540, 1260);
@@ -410,25 +454,69 @@
       roundedBox(250, 385, 580, 480, 290, design.soft, design.soft);
       drawPhoto(286, 421, 508, 408, "circle");
       drawMessage(540, 910, 850, 215, "center");
-      drawDate(540, 1180, 560, "center");
+      drawDate(540, 1180, 560);
       context.fillStyle = design.accent;
       context.font = "700 22px Arial";
       context.fillText("WITH LOVE, JUST FOR YOU", 540, 1260);
     }
 
-    const link = document.createElement("a");
-    link.download = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-") + "-birthday-wish.png";
+    const safeName = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-") || "birthday";
+    const filename = safeName + "-birthday-wish.png";
+
+    let dataUrl;
     try {
-      link.href = canvas.toDataURL("image/png");
+      dataUrl = canvas.toDataURL("image/png");
     } catch (error) {
-      alert("The photo could not be added to the download. Please try using a photo hosted on the website.");
+      alert("The photo could not be added to the poster. Please check that the photo is hosted on the website or allows image export.");
       return;
     }
+
+    // Regular browser downloads continue to work as before.
+    // Installed Home Screen apps use the iOS/OS share sheet to save the PNG.
+    if (isHomeScreenApp()) {
+      try {
+        const base64 = dataUrl.split(",")[1];
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const imageFile = new File([bytes], filename, { type: "image/png" });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+          // Call share directly from the button interaction to preserve user activation.
+          try {
+            await navigator.share({
+              files: [imageFile],
+              title: "Birthday wish for " + name,
+              text: "Save or share this birthday poster."
+            });
+          } catch (shareError) {
+            if (shareError && shareError.name !== "AbortError") {
+              const blob = new Blob([bytes], { type: "image/png" });
+              showSaveImagePreview(blob, filename);
+            }
+          }
+          return;
+        }
+
+        const blob = new Blob([bytes], { type: "image/png" });
+        showSaveImagePreview(blob, filename);
+        return;
+      } catch (error) {
+        console.error("Home Screen image save failed:", error);
+        alert("The poster was created, but this Home Screen app could not open the save menu. Please use Share and choose Save Image, or open the site in Safari.");
+        return;
+      }
+    }
+
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
     link.remove();
   }
-
   async function sharePost(index) {
     const post = currentPosts[index];
     if (!post) return;
