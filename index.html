@@ -6,43 +6,57 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
-let oneSignalReady = false;
 let oneSignalClient = null;
-OneSignalDeferred.push(async function(OneSignal) {
-  await OneSignal.init({
-    appId: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a",
-    serviceWorkerPath: "./OneSignalSDKWorker.js",
-    serviceWorkerParam: { scope: "./" }
-  });
-  oneSignalClient = OneSignal;
-  oneSignalReady = true;
-  const status = document.getElementById("notification-status");
-  const button = document.getElementById("enable-notifications");
-  if (OneSignal.Notifications.permission) {
-    status.textContent = "Birthday notifications are enabled on this device.";
-    button.textContent = "Notifications enabled";
-    button.disabled = true;
+let oneSignalInitError = null;
+const notificationButton = document.getElementById("enable-notifications");
+const notificationStatus = document.getElementById("notification-status");
+notificationStatus.textContent = "Connecting to notification service…";
+notificationButton.addEventListener("click", async function() {
+  if (!oneSignalClient) {
+    notificationStatus.textContent = oneSignalInitError || "Still connecting. Please wait a few seconds, then tap again.";
+    return;
+  }
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    notificationStatus.textContent = "This browser does not support web notifications. On iPhone, open this site from its Home Screen icon.";
+    return;
+  }
+  if (Notification.permission === "denied") {
+    notificationStatus.textContent = "Notifications are blocked for this web app in iPhone Settings.";
+    return;
+  }
+  try {
+    await oneSignalClient.Notifications.requestPermission();
+    if (Notification.permission === "granted") {
+      notificationStatus.textContent = "Permission granted. This device is ready for birthday notifications.";
+      notificationButton.textContent = "Notifications enabled";
+      notificationButton.disabled = true;
+    } else {
+      notificationStatus.textContent = "Permission was not granted. Please check notification settings for this Home Screen app.";
+    }
+  } catch (error) {
+    notificationStatus.textContent = "Setup error: " + (error && error.message ? error.message : "Please try again.");
   }
 });
-document.addEventListener("DOMContentLoaded", function() {
-  const button = document.getElementById("enable-notifications");
-  button.addEventListener("click", async function() {
-    const status = document.getElementById("notification-status");
-    if (!oneSignalReady) { status.textContent = "Please wait a moment and try again."; return; }
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-      status.textContent = "This browser does not support web notifications. On iPhone, open the website from its Home Screen icon."; return;
+OneSignalDeferred.push(async function(OneSignal) {
+  try {
+    await OneSignal.init({
+      appId: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a",
+      serviceWorkerPath: "/birthday-celebrations/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/birthday-celebrations/" }
+    });
+    oneSignalClient = OneSignal;
+    if (OneSignal.Notifications.permission) {
+      notificationStatus.textContent = "Birthday notifications are already enabled on this device.";
+      notificationButton.textContent = "Notifications enabled";
+      notificationButton.disabled = true;
+    } else {
+      notificationStatus.textContent = "Connected. Tap the button to enable birthday notifications.";
     }
-    if (Notification.permission === "denied") {
-      status.textContent = "Notifications are blocked in your device settings. Please allow them there and try again."; return;
-    }
-    try {
-      await oneSignalClient.Notifications.requestPermission();
-      status.textContent = Notification.permission === "granted" ? "Great! Notifications are enabled on this device." : "No permission was given. You can try again from your device settings.";
-      if (Notification.permission === "granted") { button.textContent = "Notifications enabled"; button.disabled = true; }
-    } catch (e) { status.textContent = "We couldn't enable notifications just now. Please try again."; }
-  });
-});
-</script>
+  } catch (error) {
+    oneSignalInitError = "Could not connect: " + (error && error.message ? error.message : "Please check the website setup.");
+    notificationStatus.textContent = oneSignalInitError;
+  }
+});</script>
 <script>
 const DATA_URL='./data/current.json';
 function safeDate(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
