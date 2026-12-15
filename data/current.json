@@ -1,11 +1,13 @@
 {
-  "published_for": "2026-12-15",
+  "published_for": "2026-12-16",
   "posts": [
     {
-      "name": "Alex Morgan",
-      "date": "2026-12-15",
-      "message": "Wishing you a day filled with laughter, love and all the little things that make you smile. May the year ahead bring beautiful memories and wonderful surprises!",
-      "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&auto=format&fit=crop&q=85"
+      "name": "Priya",
+      "date": "2026-12-16",
+      "message": "Wishing you a day as lovely as your smile, filled with laughter, little surprises and people who make you feel special. May the year ahead bring you beautiful memories, exciting adventures and every reason to shine!",
+      "photo": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=1200&auto=format&fit=crop&q=85",
+      "poster_style": "jaipur",
+      "demo_only": true
     }
   ]
 }
