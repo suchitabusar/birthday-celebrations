@@ -14,7 +14,11 @@ jobs:
     steps:
       - name: Check out website
         uses: actions/checkout@v4
-      - name: Publish today's birthdays at 9 AM India time
+
+      - name: Find and publish today's birthdays
+        id: publish
+        env:
+          TZ: Asia/Kolkata
         run: |
           python - <<'PY'
           import json
@@ -37,21 +41,51 @@ jobs:
 
           if not todays:
               print("No birthdays today; keeping the latest published post visible.")
+              with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
+                  output.write("has_birthdays=false\\n")
               raise SystemExit(0)
 
           current_path.write_text(
               json.dumps({"published_for": today.isoformat(), "posts": todays}, ensure_ascii=False, indent=2) + "\\n",
               encoding="utf-8"
           )
+          with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
+              output.write("has_birthdays=true\\n")
+          print(f"Prepared {len(todays)} birthday post(s) for {today.isoformat()}.")
           PY
+
       - name: Commit today's published posts
+        if: steps.publish.outputs.has_birthdays == 'true'
         run: |
           if git diff --quiet -- data/current.json; then
             echo "No change to publish."
-            exit 0
+          else
+            git config user.name "birthday-publisher"
+            git config user.email "actions@users.noreply.github.com"
+            git add data/current.json
+            git commit -m "Publish birthday wishes for today"
+            git push
           fi
-          git config user.name "birthday-publisher"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/current.json
-          git commit -m "Publish birthday wishes for today"
-          git push
+
+      - name: Send birthday push notification
+        if: steps.publish.outputs.has_birthdays == 'true'
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a"
+        run: |
+          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
+            echo "ONESIGNAL_REST_API_KEY is not configured."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.onesignal.com/notifications" \
+            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{
+              "app_id": "'"$ONESIGNAL_APP_ID"'",
+              "included_segments": ["All"],
+              "headings": {"en": "Birthday wishes are here!"},
+              "contents": {"en": "Open Birthday Celebrations to see today’s special wishes."},
+              "url": "https://suchitabusar.github.io/birthday-celebrations/"
+            }'
