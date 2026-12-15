@@ -62,6 +62,7 @@
 
       const photoWrap = makeElement("div", "photo-wrap");
       const photo = makeElement("img", "photo");
+      photo.crossOrigin = "anonymous";
       photo.src = post.photo || "";
       photo.alt = "Birthday photo of " + (post.name || "Birthday Star");
       photo.loading = "lazy";
