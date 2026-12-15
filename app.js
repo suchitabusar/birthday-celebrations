@@ -133,160 +133,297 @@
       return;
     }
 
-    canvas.width = 1080;
-    canvas.height = 1350;
+    const width = 1080;
+    const height = 1350;
+    canvas.width = width;
+    canvas.height = height;
 
-    // Soft editorial background and framed poster.
-    const background = context.createLinearGradient(0, 0, 1080, 1350);
-    background.addColorStop(0, "#fff1f5");
-    background.addColorStop(0.52, "#fffaf3");
-    background.addColorStop(1, "#eee8ff");
-    context.fillStyle = background;
-    context.fillRect(0, 0, 1080, 1350);
+    // A stable name/date seed gives every birthday its own repeatable design.
+    const seedText = String(post.name || "Birthday Star") + "|" + String(post.date || "");
+    let seed = 2166136261;
+    for (let i = 0; i < seedText.length; i += 1) {
+      seed ^= seedText.charCodeAt(i);
+      seed = Math.imul(seed, 16777619);
+    }
+    seed >>>= 0;
 
-    context.save();
-    context.shadowColor = "rgba(76, 42, 91, 0.12)";
-    context.shadowBlur = 28;
-    context.shadowOffsetY = 12;
-    roundedRect(context, 38, 38, 1004, 1274, 42);
-    context.fillStyle = "#fffdfc";
-    context.fill();
-    context.restore();
-
-    roundedRect(context, 38, 38, 1004, 1274, 42);
-    context.strokeStyle = "#f0dce8";
-    context.lineWidth = 3;
-    context.stroke();
-
-    // Small decorative details keep the design festive without crowding it.
-    const ornaments = [
-      [104, 112, "#ef6c9f"], [976, 112, "#8b73d6"],
-      [92, 1264, "#edb84d"], [988, 1264, "#7c70cb"]
+    const designs = [
+      { name: "Rose Gold Editorial", layout: "editorial", bg: "#fff0f5", panel: "#fffdfd", ink: "#44284f", accent: "#d83f83", soft: "#f8d5e3", detail: "#b47a33" },
+      { name: "Cobalt Pop", layout: "split", bg: "#eaf3ff", panel: "#ffffff", ink: "#14284d", accent: "#1769d2", soft: "#c9e1ff", detail: "#f0a72f" },
+      { name: "Midnight Luxe", layout: "midnight", bg: "#171a32", panel: "#242846", ink: "#fff7e8", accent: "#e8b85f", soft: "#42456c", detail: "#f18baa" },
+      { name: "Botanical Garden", layout: "garden", bg: "#edf4e9", panel: "#fffdf5", ink: "#254a3b", accent: "#b15e78", soft: "#d8e5ce", detail: "#b38b43" },
+      { name: "Retro Confetti", layout: "retro", bg: "#fff0cf", panel: "#fffaf0", ink: "#592a45", accent: "#e54c43", soft: "#ffd99c", detail: "#326e69" },
+      { name: "Lavender Minimal", layout: "minimal", bg: "#f0eaff", panel: "#fffefe", ink: "#40305f", accent: "#7956c8", soft: "#ded2fa", detail: "#d28aa8" }
     ];
-    ornaments.forEach(([x, y, color]) => {
-      context.beginPath();
-      context.arc(x, y, 8, 0, Math.PI * 2);
-      context.fillStyle = color;
-      context.fill();
-      context.beginPath();
-      context.arc(x + 16, y - 15, 4, 0, Math.PI * 2);
-      context.fillStyle = color;
-      context.fill();
-    });
-
-    // Header label.
-    roundedRect(context, 300, 92, 480, 54, 27);
-    context.fillStyle = "#fff1f6";
-    context.fill();
-    context.strokeStyle = "#f3bfd3";
-    context.lineWidth = 2;
-    context.stroke();
-
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillStyle = "#bd477d";
-    context.font = "700 22px Arial";
-    context.fillText("A CELEBRATION MADE FOR YOU", 540, 119);
-
-    // Strong headline and a name that remains the focus.
-    context.fillStyle = "#49316b";
-    context.font = "700 76px Arial";
-    context.fillText("HAPPY BIRTHDAY", 540, 232);
-
+    const design = designs[seed % designs.length];
     const name = String(post.name || "Birthday Star");
-    const nameSize = fitText(context, name.toUpperCase(), 860, 84, 46, "700");
-    context.font = "700 " + nameSize + "px Arial";
-    context.fillStyle = "#e34e91";
-    context.fillText(name.toUpperCase(), 540, 334);
-
-    // Underline accent.
-    context.beginPath();
-    context.moveTo(380, 382);
-    context.quadraticCurveTo(540, 398, 700, 382);
-    context.strokeStyle = "#f3bfd3";
-    context.lineWidth = 7;
-    context.lineCap = "round";
-    context.stroke();
-
-    // Large photograph with a neat white frame.
-    const photoX = 145;
-    const photoY = 430;
-    const photoW = 790;
-    const photoH = 430;
-
-    context.save();
-    context.shadowColor = "rgba(66, 43, 82, 0.18)";
-    context.shadowBlur = 24;
-    context.shadowOffsetY = 12;
-    roundedRect(context, photoX, photoY, photoW, photoH, 30);
-    context.fillStyle = "#ffffff";
-    context.fill();
-    context.restore();
-
     const photo = document.querySelectorAll(".photo")[index];
     const hasPhoto = photo && photo.complete && photo.naturalWidth > 0;
 
+    function roundedBox(x, y, w, h, radius, fill, stroke) {
+      roundedRect(context, x, y, w, h, radius);
+      context.fillStyle = fill;
+      context.fill();
+      if (stroke) {
+        context.strokeStyle = stroke;
+        context.lineWidth = 3;
+        context.stroke();
+      }
+    }
+
+    function drawPhoto(x, y, w, h, shape) {
+      context.save();
+      if (shape === "circle") {
+        context.beginPath();
+        context.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+        context.clip();
+      } else {
+        roundedRect(context, x, y, w, h, shape === "square" ? 12 : 34);
+        context.clip();
+      }
+
+      const fallback = context.createLinearGradient(x, y, x + w, y + h);
+      fallback.addColorStop(0, design.soft);
+      fallback.addColorStop(1, design.accent);
+      context.fillStyle = fallback;
+      context.fillRect(x, y, w, h);
+
+      if (hasPhoto) {
+        const scale = Math.max(w / photo.naturalWidth, h / photo.naturalHeight);
+        const cropW = w / scale;
+        const cropH = h / scale;
+        const sx = (photo.naturalWidth - cropW) / 2;
+        const sy = (photo.naturalHeight - cropH) / 2;
+        context.drawImage(photo, sx, sy, cropW, cropH, x, y, w, h);
+      } else {
+        context.fillStyle = "#ffffff";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.font = "700 150px Arial";
+        context.fillText(name.trim().charAt(0).toUpperCase(), x + w / 2, y + h / 2);
+      }
+      context.restore();
+    }
+
+    function drawMessage(x, y, maxWidth, maxHeight, align) {
+      const words = String(post.message || "Wishing you the happiest birthday!").trim().split(/\s+/);
+      let chosenSize = 28;
+      let lines = [];
+
+      for (let size = 28; size >= 18; size -= 1) {
+        context.font = "400 " + size + "px Arial";
+        const nextLines = [];
+        let line = "";
+
+        words.forEach((word) => {
+          const candidate = line ? line + " " + word : word;
+          if (line && context.measureText(candidate).width > maxWidth) {
+            nextLines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        });
+        if (line) nextLines.push(line);
+
+        const lineHeight = size + 13;
+        if (nextLines.length * lineHeight <= maxHeight) {
+          chosenSize = size;
+          lines = nextLines;
+          break;
+        }
+        if (size === 18) {
+          chosenSize = size;
+          lines = nextLines;
+        }
+      }
+
+      context.font = "400 " + chosenSize + "px Arial";
+      context.fillStyle = design.ink;
+      context.textAlign = align || "center";
+      context.textBaseline = "top";
+      const lineHeight = chosenSize + 13;
+      lines.forEach((line, lineIndex) => {
+        context.fillText(line, x, y + lineIndex * lineHeight);
+      });
+    }
+
+    function drawName(x, y, maxWidth, maxSize, align) {
+      const nameSize = fitText(context, name.toUpperCase(), maxWidth, maxSize, 34, "700");
+      context.font = "700 " + nameSize + "px Arial";
+      context.fillStyle = design.accent;
+      context.textAlign = align || "center";
+      context.textBaseline = "middle";
+      context.fillText(name.toUpperCase(), x, y);
+    }
+
+    function drawDate(x, y, maxWidth, align) {
+      const label = displayDate(post.date).toUpperCase();
+      context.font = "700 22px Arial";
+      context.textBaseline = "middle";
+      context.textAlign = "center";
+      const pillWidth = Math.min(maxWidth, Math.max(300, context.measureText(label).width + 90));
+      roundedBox(x - pillWidth / 2, y - 29, pillWidth, 58, 29, design.soft, null);
+      context.fillStyle = design.ink;
+      context.fillText(label, x, y);
+    }
+
+    // Background and outer frame.
+    context.fillStyle = design.bg;
+    context.fillRect(0, 0, width, height);
     context.save();
-    roundedRect(context, photoX + 9, photoY + 9, photoW - 18, photoH - 18, 24);
-    context.clip();
+    context.shadowColor = design.layout === "midnight" ? "rgba(0,0,0,.35)" : "rgba(50,30,60,.13)";
+    context.shadowBlur = 30;
+    context.shadowOffsetY = 12;
+    roundedBox(34, 34, 1012, 1282, 38, design.panel, null);
+    context.restore();
+    roundedBox(34, 34, 1012, 1282, 38, design.panel, design.soft);
 
-    const photoFallback = context.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
-    photoFallback.addColorStop(0, "#f7cadd");
-    photoFallback.addColorStop(1, "#dcd3f7");
-    context.fillStyle = photoFallback;
-    context.fillRect(photoX, photoY, photoW, photoH);
-
-    if (hasPhoto) {
-      const scale = Math.max((photoW - 18) / photo.naturalWidth, (photoH - 18) / photo.naturalHeight);
-      const cropW = (photoW - 18) / scale;
-      const cropH = (photoH - 18) / scale;
-      const sx = (photo.naturalWidth - cropW) / 2;
-      const sy = (photo.naturalHeight - cropH) / 2;
-      context.drawImage(photo, sx, sy, cropW, cropH, photoX + 9, photoY + 9, photoW - 18, photoH - 18);
+    // Design-specific compositions.
+    if (design.layout === "editorial") {
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "700 21px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("A CELEBRATION MADE FOR YOU", 540, 105);
+      context.font = "700 72px Arial";
+      context.fillStyle = design.ink;
+      context.fillText("HAPPY BIRTHDAY", 540, 210);
+      drawName(540, 300, 870, 76, "center");
+      context.strokeStyle = design.soft;
+      context.lineWidth = 8;
+      context.beginPath();
+      context.moveTo(350, 355);
+      context.lineTo(730, 355);
+      context.stroke();
+      roundedBox(132, 390, 816, 430, 34, "#ffffff", design.soft);
+      drawPhoto(148, 406, 784, 398, "rounded");
+      drawMessage(540, 865, 850, 220, "center");
+      drawDate(540, 1155, 540, "center");
+      context.fillStyle = design.detail;
+      context.font = "700 20px Arial";
+      context.fillText("MAKE A WISH  •  ENJOY YOUR DAY", 540, 1250);
+    } else if (design.layout === "split") {
+      context.fillStyle = design.accent;
+      context.fillRect(34, 34, 1012, 18);
+      context.textAlign = "left";
+      context.textBaseline = "middle";
+      context.font = "700 24px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("TODAY IS ALL ABOUT YOU", 90, 125);
+      context.font = "700 76px Arial";
+      context.fillStyle = design.ink;
+      context.fillText("HAPPY", 90, 240);
+      context.fillText("BIRTHDAY!", 90, 325);
+      drawName(90, 405, 900, 49, "left");
+      roundedBox(72, 480, 455, 590, 28, "#ffffff", design.soft);
+      drawPhoto(88, 496, 423, 558, "rounded");
+      drawMessage(565, 530, 405, 460, "left");
+      drawDate(540, 1150, 780, "center");
+      context.fillStyle = design.detail;
+      context.textAlign = "center";
+      context.font = "700 20px Arial";
+      context.fillText("CAKE  •  LAUGHTER  •  GOOD MEMORIES", 540, 1250);
+    } else if (design.layout === "midnight") {
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "700 23px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("TONIGHT, THE STARS ARE YOURS", 540, 112);
+      context.font = "400 68px Georgia";
+      context.fillStyle = design.ink;
+      context.fillText("A VERY HAPPY", 540, 215);
+      context.font = "700 88px Georgia";
+      context.fillStyle = design.accent;
+      context.fillText("BIRTHDAY", 540, 305);
+      drawName(540, 385, 880, 58, "center");
+      context.save();
+      context.shadowColor = design.accent;
+      context.shadowBlur = 32;
+      roundedBox(230, 440, 620, 430, 32, design.soft, design.detail);
+      context.restore();
+      drawPhoto(248, 458, 584, 394, "rounded");
+      drawMessage(540, 915, 850, 215, "center");
+      drawDate(540, 1185, 560, "center");
+      context.fillStyle = design.detail;
+      context.font = "700 20px Arial";
+      context.fillText("SHINE BRIGHT • THIS DAY IS YOURS", 540, 1265);
+    } else if (design.layout === "garden") {
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "700 22px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("A LITTLE MORE MAGIC FOR YOUR DAY", 540, 112);
+      context.font = "700 80px Georgia";
+      context.fillStyle = design.ink;
+      context.fillText("Happy Birthday", 540, 225);
+      drawName(540, 320, 850, 72, "center");
+      context.beginPath();
+      context.arc(540, 650, 238, 0, Math.PI * 2);
+      context.strokeStyle = design.soft;
+      context.lineWidth = 26;
+      context.stroke();
+      drawPhoto(330, 440, 420, 420, "circle");
+      drawMessage(540, 900, 830, 210, "center");
+      drawDate(540, 1172, 560, "center");
+      context.fillStyle = design.accent;
+      context.font = "400 28px Georgia";
+      context.fillText("Bloom, sparkle and enjoy every moment", 540, 1265);
+    } else if (design.layout === "retro") {
+      context.save();
+      context.translate(540, 170);
+      context.rotate(-0.045);
+      roundedBox(-390, -64, 780, 128, 8, design.accent, null);
+      context.fillStyle = "#fffaf0";
+      context.font = "900 67px Arial";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("IT'S YOUR DAY!", 0, 0);
+      context.restore();
+      drawName(540, 315, 880, 82, "center");
+      context.save();
+      context.translate(540, 610);
+      context.rotate(0.025);
+      roundedBox(-420, -230, 840, 460, 22, design.soft, design.detail);
+      context.restore();
+      drawPhoto(140, 400, 800, 420, "square");
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "900 31px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("GOOD TIMES START NOW", 540, 895);
+      drawMessage(540, 940, 850, 190, "center");
+      drawDate(540, 1180, 560, "center");
+      context.fillStyle = design.accent;
+      context.font = "900 24px Arial";
+      context.fillText("PARTY • LAUGH • REPEAT", 540, 1260);
     } else {
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillStyle = "#ffffff";
-      context.font = "700 112px Arial";
-      context.fillText(name.trim().charAt(0).toUpperCase(), 540, 640);
+      context.font = "700 20px Arial";
+      context.fillStyle = design.detail;
+      context.fillText("A NOTE FOR YOUR SPECIAL DAY", 540, 112);
+      context.font = "700 76px Arial";
+      context.fillStyle = design.ink;
+      context.fillText("HAPPY BIRTHDAY", 540, 220);
+      drawName(540, 315, 880, 70, "center");
+      roundedBox(250, 385, 580, 480, 290, design.soft, design.soft);
+      drawPhoto(286, 421, 508, 408, "circle");
+      drawMessage(540, 910, 850, 215, "center");
+      drawDate(540, 1180, 560, "center");
+      context.fillStyle = design.accent;
+      context.font = "700 22px Arial";
+      context.fillText("WITH LOVE, JUST FOR YOU", 540, 1260);
     }
-    context.restore();
-
-    // Personal message on a clean, readable panel.
-    context.fillStyle = "#493d5d";
-    const messageLayout = wrapPosterText(
-      context,
-      post.message || "Wishing you the happiest birthday!",
-      820,
-      32
-    );
-    context.font = "400 " + messageLayout.size + "px Arial";
-    const lineHeight = messageLayout.size + 14;
-    const messageStartY = 940;
-    messageLayout.lines.forEach((line, lineIndex) => {
-      context.fillText(line, 540, messageStartY + lineIndex * lineHeight);
-    });
-
-    // Date pill and closing line.
-    const dateLabel = displayDate(post.date).toUpperCase();
-    roundedRect(context, 320, 1160, 440, 62, 31);
-    context.fillStyle = "#fff1f6";
-    context.fill();
-    context.strokeStyle = "#f0c5d7";
-    context.lineWidth = 2;
-    context.stroke();
-
-    context.fillStyle = "#bd477d";
-    context.font = "700 24px Arial";
-    context.fillText("🎂  " + dateLabel, 540, 1191);
-
-    context.fillStyle = "#8a7897";
-    context.font = "700 18px Arial";
-    context.fillText("MAKE A WISH  •  ENJOY YOUR DAY  •  SHARE THE LOVE", 540, 1270);
 
     const link = document.createElement("a");
-    link.download = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\\s+/g, "-") + "-birthday-wish.png";
-    link.href = canvas.toDataURL("image/png");
+    link.download = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\s+/g, "-") + "-birthday-wish.png";
+    try {
+      link.href = canvas.toDataURL("image/png");
+    } catch (error) {
+      alert("The photo could not be added to the download. Please try using a photo hosted on the website.");
+      return;
+    }
     document.body.appendChild(link);
     link.click();
     link.remove();
