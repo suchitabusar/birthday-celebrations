@@ -39,6 +39,8 @@ jobs:
                   birthday = datetime.strptime(item["date"], "%Y-%m-%d").date()
               except (KeyError, TypeError, ValueError):
                   continue
+              if item.get("demo_only") and birthday != today:
+                  continue
               if (birthday.month, birthday.day) == (today.month, today.day):
                   todays.append(item)
 
