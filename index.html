@@ -2,7 +2,46 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff1f5"><meta name="description" content="A little place for big birthday fun."><link rel="manifest" href="./manifest.webmanifest"><title>Birthday Party Time!</title>
 <style>
 :root{--ink:#342044;--pink:#ff4f91;--yellow:#ffd84d;--purple:#7451d6}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:Arial,Helvetica,sans-serif;background:linear-gradient(145deg,#fff7fb 0%,#f5edff 48%,#fff1e8 100%)}main{max-width:1000px;margin:auto;padding:28px 18px 54px}.top{text-align:center;padding:15px 8px 28px}.top h1{font-family:Arial,Helvetica,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.075em}.eyebrow{display:inline-block;background:#fff;border:2px dashed #ff9dbf;color:#e83d83;border-radius:30px;padding:8px 15px;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(40px,8vw,76px);line-height:.98;letter-spacing:-.06em;margin:17px 0 10px;color:#5732a8;text-shadow:3px 3px 0 #fff,5px 6px 0 #ffd5e5}.intro{font-size:15px;color:#79668d;margin:0}.posts{display:grid;gap:24px}.post{position:relative;overflow:hidden;border:1px solid #eadcf2;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fff4f8 55%,#f2edff 100%);box-shadow:0 18px 45px #553b7618}.post:before,.post:after{content:"✦　✧　✦　✧　✦";position:absolute;z-index:2;top:14px;color:#f5a900;font-size:18px;letter-spacing:8px;pointer-events:none}.post:before{left:18px}.post:after{right:18px;color:#ed5798}.post-inner{display:grid;grid-template-columns:1fr .86fr;min-height:430px}.copy{padding:clamp(28px,5vw,56px);display:flex;flex-direction:column;justify-content:center;position:relative;z-index:3}.date{align-self:flex-start;background:#fff;border:1px solid #f3b7d0;border-radius:8px;padding:9px 13px;color:#dc3d80;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}h2{font-size:clamp(36px,5vw,58px);line-height:.98;letter-spacing:-.06em;color:#3e2b62;margin:22px 0 14px}h2 span{display:block;color:#ec4c91}.message{font-size:16px;line-height:1.75;color:#634f75;white-space:pre-line;max-width:440px}.party-tag{font-size:11px;font-weight:900;letter-spacing:.16em;color:#9a6b9e;text-transform:uppercase;margin-top:18px}.photo-wrap{padding:28px 28px 28px 0;display:flex;align-items:center;justify-content:center;position:relative}.photo-wrap:before{content:"";position:absolute;inset:50px 16px 50px 0;background:linear-gradient(135deg,#ffd7e8,#ded2ff);border-radius:18px;transform:rotate(-3deg)}.photo{width:100%;height:350px;object-fit:cover;border:7px solid white;border-radius:16px;box-shadow:0 12px 28px #4a28651c;position:relative;transform:rotate(1deg)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.btn{border:0;border-radius:30px;padding:13px 19px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 4px 0 #38245b28;transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn.primary{background:#e94d91;color:white}.btn.secondary{background:#fff;color:#6543bd;border:1px solid #d9c9ee}.empty{text-align:center;padding:65px 25px;background:#ffffffc9;border:2px dashed #e7a8c7;border-radius:28px}.empty h2{font-size:32px}.empty p{font-size:15px;line-height:1.7;color:#79668d}footer{text-align:center;font-size:12px;color:#8d7b9c;margin-top:30px}@media(max-width:680px){main{padding:18px 12px 38px}.post-inner{grid-template-columns:1fr}.photo-wrap{grid-row:1;padding:48px 25px 10px}.photo{height:270px}.copy{padding:22px 25px 30px}.post:before,.post:after{font-size:13px;letter-spacing:3px}h2{font-size:44px}}
-</style></head><body><main><header class="top"><div class="eyebrow">🎉 Good vibes • Big wishes • Birthday magic 🎉</div><h1>It's Party Time!</h1><p class="intro">Because your day deserves more than an ordinary wish.</p></header><section id="posts" class="posts" aria-live="polite"><div class="empty"><h2>🎈 A little party is on its way!</h2><p>Our birthday star will appear here when the celebration begins.</p></div></section><footer>Made with love, confetti and a whole lot of cake ✨</footer></main>
+</style></head><body><main><header class="top"><div class="eyebrow">🎉 Good vibes • Big wishes • Birthday magic 🎉</div><h1>It's Party Time!</h1><p class="intro">Because your day deserves more than an ordinary wish.</p></header><section id="posts" class="posts" aria-live="polite"><div class="empty"><h2>🎈 A little party is on its way!</h2><p>Our birthday star will appear here when the celebration begins.</p></div></section><section class="notify-box" style="margin:24px auto 0;text-align:center;padding:22px 16px;background:#ffffffc9;border:1px solid #eadcf2;border-radius:20px;max-width:680px"><h2 style="font-size:24px;margin:0 0 8px">Never miss a birthday wish</h2><p style="color:#79668d;font-size:14px;line-height:1.6">Turn on notifications and we’ll let you know when a new birthday celebration is published.</p><button id="enable-notifications" class="btn primary" type="button">Enable birthday notifications</button><p id="notification-status" style="font-size:12px;color:#79668d;margin:10px 0 0" aria-live="polite">Notifications are optional.</p></section><footer>Made with love, confetti and a whole lot of cake ✨</footer></main>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+let oneSignalReady = false;
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a",
+    serviceWorkerPath: "./OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "./" }
+  });
+  oneSignalReady = true;
+  const status = document.getElementById("notification-status");
+  const button = document.getElementById("enable-notifications");
+  if (OneSignal.Notifications.permission) {
+    status.textContent = "Birthday notifications are enabled on this device.";
+    button.textContent = "Notifications enabled";
+    button.disabled = true;
+  }
+});
+document.addEventListener("DOMContentLoaded", function() {
+  const button = document.getElementById("enable-notifications");
+  button.addEventListener("click", async function() {
+    const status = document.getElementById("notification-status");
+    if (!oneSignalReady) { status.textContent = "Please wait a moment and try again."; return; }
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      status.textContent = "This browser does not support web notifications. On iPhone, open the website from its Home Screen icon."; return;
+    }
+    if (Notification.permission === "denied") {
+      status.textContent = "Notifications are blocked in your device settings. Please allow them there and try again."; return;
+    }
+    try {
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+      });
+      status.textContent = "Please follow the notification permission prompt.";
+    } catch (e) { status.textContent = "We couldn't enable notifications just now. Please try again."; }
+  });
+});
+</script>
 <script>
 const DATA_URL='./data/current.json';
 function safeDate(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
