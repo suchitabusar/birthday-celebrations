@@ -1,0 +1,53 @@
+name: Publish birthday wishes
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+      - name: Publish today's birthdays at 9 AM India time
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+          schedule_path = Path("data/birthdays.json")
+          current_path = Path("data/current.json")
+          data = json.loads(schedule_path.read_text(encoding="utf-8"))
+          todays = []
+          for item in data.get("birthdays", []):
+              try:
+                  birthday = datetime.strptime(item["date"], "%Y-%m-%d").date()
+              except (KeyError, TypeError, ValueError):
+                  continue
+              if (birthday.month, birthday.day) == (today.month, today.day):
+                  todays.append(item)
+
+          current_path.write_text(
+              json.dumps({"published_for": today.isoformat(), "posts": todays}, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          PY
+      - name: Commit today's published posts
+        run: |
+          if git diff --quiet -- data/current.json; then
+            echo "No change to publish."
+            exit 0
+          fi
+          git config user.name "birthday-publisher"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/current.json
+          git commit -m "Publish birthday wishes for today"
+          git push
