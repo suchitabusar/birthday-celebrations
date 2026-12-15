@@ -1,0 +1,9 @@
+{
+  "name": "Birthday Celebrations",
+  "short_name": "Birthdays",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff8f2",
+  "theme_color": "#fff8f2",
+  "icons": []
+}
