@@ -57,24 +57,35 @@
 
       const actionCell = makeElement("td", "birthday-download-cell");
       const download = makeElement("a", "birthday-download-link", "Download poster");
-      download.href = "#";
       download.setAttribute("aria-label", "Download birthday poster for " + (post.name || "Birthday Star"));
-      download.addEventListener("click", (event) => {
-        event.preventDefault();
-        downloadPost(index);
-      });
+      if (post.poster_file_url) {
+        // Use the exact approved image file, without regenerating or changing its pixels.
+        const fileUrl = new URL(post.poster_file_url);
+        fileUrl.searchParams.set("download", "1");
+        download.href = fileUrl.toString();
+        download.target = "_blank";
+        download.rel = "noopener noreferrer";
+      } else {
+        download.href = "#";
+        download.addEventListener("click", (event) => {
+          event.preventDefault();
+          downloadPost(index);
+        });
+      }
       actionCell.appendChild(download);
 
-      // Keep the source image available to the poster generator without showing it publicly.
-      const photo = makeElement("img", "photo");
-      photo.crossOrigin = "anonymous";
-      photo.src = post.photo || "";
-      photo.alt = "";
-      photo.loading = "eager";
-      photo.decoding = "async";
-      photo.setAttribute("aria-hidden", "true");
-      photo.style.display = "none";
-      actionCell.appendChild(photo);
+      // Only load a source portrait for posts that still use the generated-poster fallback.
+      if (!post.poster_file_url) {
+        const photo = makeElement("img", "photo");
+        photo.crossOrigin = "anonymous";
+        photo.src = post.photo || "";
+        photo.alt = "";
+        photo.loading = "eager";
+        photo.decoding = "async";
+        photo.setAttribute("aria-hidden", "true");
+        photo.style.display = "none";
+        actionCell.appendChild(photo);
+      }
 
       row.appendChild(actionCell);
       tbody.appendChild(row);
