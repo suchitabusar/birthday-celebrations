@@ -60,27 +60,65 @@
       image.src = url;
     });
   }
-  function drawPhotoInPostcard(c, img, name, x, y, w, h, focus) {
+  function drawTravelPolaroid(c, img, name, variant, focus) {
+    // Layered instant-photo postcard with a subtle tilt, mat, shadow and tape.
+    const angle = ((variant % 7) - 3) * 0.006;
+    const cardW = 662, cardH = 468;
     c.save();
-    rr(c, x, y, w, h, 8);
+    c.translate(540, 505);
+    c.rotate(angle);
+    c.shadowColor = "rgba(73, 49, 25, .30)";
+    c.shadowBlur = 30;
+    c.shadowOffsetY = 17;
+    rr(c, -cardW/2, -cardH/2, cardW, cardH, 13);
+    c.fillStyle = "#fffdf8";
+    c.fill();
+    c.shadowColor = "transparent";
+    c.lineWidth = 2;
+    c.strokeStyle = "#cbb58e";
+    c.stroke();
+
+    const px = -cardW/2 + 21, py = -cardH/2 + 20, pw = cardW - 42, ph = 365;
+    c.save();
+    rr(c, px, py, pw, ph, 5);
     c.clip();
     if (img && img.complete && img.naturalWidth > 0) {
-      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const scale = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
       const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-      const fx = Math.max(0, Math.min(1, focus));
-      c.drawImage(img, x + (w - dw) * fx, y + (h - dh) * 0.48, dw, dh);
+      const x = px + (pw - dw) * focus;
+      const y = py + (ph - dh) * .46;
+      c.drawImage(img, x, y, dw, dh);
     } else {
-      const g = c.createLinearGradient(x, y, x + w, y + h);
-      g.addColorStop(0, "#e8c9ad"); g.addColorStop(1, "#c9d8d2");
-      c.fillStyle = g; c.fillRect(x, y, w, h);
+      const g = c.createLinearGradient(px, py, px + pw, py + ph);
+      g.addColorStop(0, "#ead3b8"); g.addColorStop(1, "#c8d9d3");
+      c.fillStyle = g; c.fillRect(px, py, pw, ph);
       c.fillStyle = "#31566a"; c.font = "bold 130px Georgia";
       c.textAlign = "center"; c.textBaseline = "middle";
-      c.fillText((name || "B").charAt(0).toUpperCase(), x + w / 2, y + h / 2);
+      c.fillText((name || "B").charAt(0).toUpperCase(), 0, 0);
     }
     c.restore();
+
+    c.fillStyle = "#6b5943";
+    c.font = "italic 20px Georgia";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("a little postcard of happiness", 0, 211);
+    c.restore();
+
     c.save();
-    rr(c, x, y, w, h, 8);
-    c.lineWidth = 3; c.strokeStyle = "rgba(255,253,247,.95)"; c.stroke();
+    c.translate(540, 505);
+    c.rotate(angle);
+    function tape(x, y, rot) {
+      c.save(); c.translate(x, y); c.rotate(rot);
+      c.fillStyle = "rgba(219, 190, 143, .78)";
+      c.strokeStyle = "rgba(163, 126, 77, .48)";
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-61,-18); c.lineTo(58,-14); c.lineTo(52,27); c.lineTo(-58,23); c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    }
+    tape(-270, -218, -.10);
+    tape(270, -218, .10);
     c.restore();
   }
   async function renderTravelExplorer(c, post, photo, theme, name, msg, date, variant, random) {
@@ -88,43 +126,49 @@
     const artwork = await loadArtwork(artworkUrl);
     c.drawImage(artwork, 0, 0, W, H);
 
-    const [bg, ink, accent, trim] = theme.palette;
     brand(c, "#31566a");
+    text(c, "HAPPY BIRTHDAY", 540, 164, 770, 55, 34, "bold italic", SERIF, "#31566a");
 
-    const headlines = ["HAPPY BIRTHDAY", "YOUR NEXT ADVENTURE BEGINS", "COLLECT MOMENTS, NOT MILES"];
-    text(c, headlines[variant % headlines.length], 540, 165, 780, 48, 31, "bold italic", SERIF, "#31566a");
+    const focus = 0.40 + random() * 0.20;
+    drawTravelPolaroid(c, photo, name, variant, focus);
 
-    // The supplied portrait is placed inside the taped postcard frame.
-    // Small seeded crop changes keep different records from looking identical.
-    const focus = 0.38 + random() * 0.24;
-    drawPhotoInPostcard(c, photo, name, 213, 270, 654, 472, focus);
-
-    // Stamp wording is added in code so it remains crisp at download size.
     c.save();
-    c.fillStyle = "#a75f3c"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#a75f3c";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
     c.font = "700 15px " + SANS;
     c.fillText("TRAVEL", 934, 345);
     c.fillText("POSTCARD", 934, 366);
     c.restore();
 
-    // A light paper strip beneath the image anchors the name.
     c.save();
-    c.fillStyle = "rgba(255,250,239,.68)";
-    rr(c, 195, 790, 690, 84, 15); c.fill();
+    c.shadowColor = "rgba(113, 79, 43, .12)";
+    c.shadowBlur = 15;
+    rr(c, 202, 778, 676, 86, 18);
+    c.fillStyle = "rgba(255, 251, 241, .88)";
+    c.fill();
     c.restore();
-    text(c, name + "!", 540, 833, 800, 68, 38, "bold italic", SERIF, "#a75f3c");
+    text(c, name + "!", 540, 822, 800, 70, 39, "bold italic", SERIF, "#a75f3c");
 
-    // Birthday wish and date are kept in their own uncluttered reading area.
-    message(c, msg, 540, 912, 820, 125, "#31566a", SERIF, "center");
-    text(c, date.toUpperCase(), 540, 1092, 820, 25, 18, "700", SANS, "#31566a");
-    text(c, "PASSPORT TO A WONDERFUL YEAR", 540, 1150, 700, 18, 14, "700", SANS, "#a75f3c");
+    message(c, msg, 540, 902, 800, 126, "#31566a", SERIF, "center");
+    text(c, date.toUpperCase(), 540, 1060, 820, 25, 18, "700", SANS, "#31566a");
+    text(c, "PASSPORT TO A WONDERFUL YEAR", 540, 1280, 650, 21, 15, "700", SANS, "#9c633f");
 
-    // Tiny accents vary by record while preserving the approved travel look.
-    const stamps = ["✦", "✧", "✈", "✦"];
+    const labels = ["FIELD NOTES", "TRAVEL DIARY", "POSTCARD EDITION", "ADVENTURE LOG"];
     c.save();
-    c.globalAlpha = .8; c.fillStyle = accent;
-    c.font = "28px Georgia"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText(stamps[variant % stamps.length], 145 + (variant % 4) * 12, 715);
+    c.translate(920, 765);
+    c.rotate((variant % 5 - 2) * .035);
+    c.strokeStyle = "rgba(166, 99, 61, .78)";
+    c.lineWidth = 3;
+    c.setLineDash([5, 4]);
+    rr(c, -73, -28, 146, 56, 8);
+    c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = "#9e6546";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = "700 13px " + SANS;
+    c.fillText(labels[variant % labels.length], 0, 1);
     c.restore();
   }
   async function render(post,photo){
