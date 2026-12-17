@@ -52,11 +52,86 @@
     if(theme.motif==="travel"){c.font="bold 18px Arial";c.fillStyle=accent;c.textAlign="center";c.fillText("PASSPORT TO A WONDERFUL YEAR",540,1305);}
   }
   function formatDate(value){const d=new Date(String(value||"")+"T00:00:00");return Number.isNaN(d.getTime())?String(value||""):d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});}
+  function loadArtwork(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("The Travel Explorer artwork could not be loaded."));
+      image.src = url;
+    });
+  }
+  function drawPhotoInPostcard(c, img, name, x, y, w, h, focus) {
+    c.save();
+    rr(c, x, y, w, h, 8);
+    c.clip();
+    if (img && img.complete && img.naturalWidth > 0) {
+      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      const fx = Math.max(0, Math.min(1, focus));
+      c.drawImage(img, x + (w - dw) * fx, y + (h - dh) * 0.48, dw, dh);
+    } else {
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, "#e8c9ad"); g.addColorStop(1, "#c9d8d2");
+      c.fillStyle = g; c.fillRect(x, y, w, h);
+      c.fillStyle = "#31566a"; c.font = "bold 130px Georgia";
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText((name || "B").charAt(0).toUpperCase(), x + w / 2, y + h / 2);
+    }
+    c.restore();
+    c.save();
+    rr(c, x, y, w, h, 8);
+    c.lineWidth = 3; c.strokeStyle = "rgba(255,253,247,.95)"; c.stroke();
+    c.restore();
+  }
+  async function renderTravelExplorer(c, post, photo, theme, name, msg, date, variant, random) {
+    const artworkUrl = new URL("assets/travel-explorer-template.svg", document.baseURI).toString();
+    const artwork = await loadArtwork(artworkUrl);
+    c.drawImage(artwork, 0, 0, W, H);
+
+    const [bg, ink, accent, trim] = theme.palette;
+    brand(c, "#31566a");
+
+    const headlines = ["HAPPY BIRTHDAY", "YOUR NEXT ADVENTURE BEGINS", "COLLECT MOMENTS, NOT MILES"];
+    text(c, headlines[variant % headlines.length], 540, 165, 780, 48, 31, "bold italic", SERIF, "#31566a");
+
+    // The supplied portrait is placed inside the taped postcard frame.
+    // Small seeded crop changes keep different records from looking identical.
+    const focus = 0.38 + random() * 0.24;
+    drawPhotoInPostcard(c, photo, name, 213, 270, 654, 472, focus);
+
+    // Stamp wording is added in code so it remains crisp at download size.
+    c.save();
+    c.fillStyle = "#a75f3c"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "700 15px " + SANS;
+    c.fillText("TRAVEL", 934, 345);
+    c.fillText("POSTCARD", 934, 366);
+    c.restore();
+
+    // A light paper strip beneath the image anchors the name.
+    c.save();
+    c.fillStyle = "rgba(255,250,239,.68)";
+    rr(c, 195, 790, 690, 84, 15); c.fill();
+    c.restore();
+    text(c, name + "!", 540, 833, 800, 68, 38, "bold italic", SERIF, "#a75f3c");
+
+    // Birthday wish and date are kept in their own uncluttered reading area.
+    message(c, msg, 130, 912, 820, 125, "#31566a", SERIF, "center");
+    text(c, date.toUpperCase(), 540, 1092, 820, 25, 18, "700", SANS, "#31566a");
+    text(c, "PASSPORT TO A WONDERFUL YEAR", 540, 1150, 700, 18, 14, "700", SANS, "#a75f3c");
+
+    // Tiny accents vary by record while preserving the approved travel look.
+    const stamps = ["✦", "✧", "✈", "✦"];
+    c.save();
+    c.globalAlpha = .8; c.fillStyle = accent;
+    c.font = "28px Georgia"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(stamps[variant % stamps.length], 145 + (variant % 4) * 12, 715);
+    c.restore();
+  }
   async function render(post,photo){
     const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const c=canvas.getContext("2d");if(!c)throw new Error("Your browser cannot create a birthday image.");
     const name=String(post.name||"Birthday Star"),msg=String(post.message||"Wishing you a lot of health, success and happiness"),raw=String(post.poster_style||"jaipur-floral").toLowerCase(),style=ALIASES[raw]||raw,base=THEMES[style]||THEMES["jaipur-floral"];
     const theme=Object.assign({},base,{palette:base.palettes[0]});const source=String(post.design_id||post.record_id||[name,post.date_of_birth||post.date||"",style].join("|")),random=rng(hash(source+"|"+style+"|FBS-POSTER-V3"));
-    theme.palette=pick(random,theme.palettes);const variant=Math.floor(random()*1000000);renderLayout(c,photo,theme,name,msg,formatDate(post.date||post.date_of_birth||""),variant,random);return canvas;
+    theme.palette=pick(random,theme.palettes);const variant=Math.floor(random()*1000000);const dateLabel=formatDate(post.date||post.date_of_birth||"");if(theme.motif==="travel"){await renderTravelExplorer(c,post,photo,theme,name,msg,dateLabel,variant,random);}else{renderLayout(c,photo,theme,name,msg,dateLabel,variant,random);}return canvas;
   }
   global.BirthdayPosterRenderer=Object.freeze({render,styles:Object.keys(THEMES)});
 })(window);
