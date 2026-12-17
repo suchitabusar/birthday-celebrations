@@ -198,6 +198,9 @@
           throw new Error("The poster file is not hosted on this website.");
         }
         const response = await fetch(posterUrl.toString(), { cache: "no-store" });
+        if (response.status === 404) {
+          throw new Error("Priya's approved PNG has not been uploaded to the website yet. Add priya-approved-poster.png to the repository's assets folder, then refresh.");
+        }
         if (!response.ok) throw new Error("The poster file could not be downloaded (HTTP " + response.status + ").");
         const contentType = (response.headers.get("content-type") || "").toLowerCase();
         if (!contentType.includes("image/png")) {
