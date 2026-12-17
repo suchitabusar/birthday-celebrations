@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+ <defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7efdE"/><stop offset=".55" stop-color="#f2e4ca"/><stop offset="1" stop-color="#e9d6b7"/></linearGradient>
+  <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#dfcda9"/></linearGradient>
+  <linearGradient id="tape" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ead5ad" stop-opacity=".94"/><stop offset="1" stop-color="#c9a978" stop-opacity=".78"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .09"/></feComponentTransfer></filter>
+  <pattern id="mapgrid" width="82" height="82" patternUnits="userSpaceOnUse"><path d="M0 41H82M41 0V82" stroke="#a98c60" stroke-opacity=".09" fill="none"/></pattern>
+ </defs>
+ <rect width="1080" height="1350" fill="url(#paper)"/>
+ <rect width="1080" height="1350" fill="url(#mapgrid)"/>
+ <rect width="1080" height="1350" filter="url(#grain)" opacity=".22"/>
+ <rect x="34" y="34" width="1012" height="1282" rx="8" fill="none" stroke="#b79768" stroke-width="2" stroke-dasharray="9 9" opacity=".72"/>
+ <rect x="48" y="48" width="984" height="1254" rx="5" fill="none" stroke="#fffaf0" stroke-width="2" opacity=".75"/>
+ <!-- faint cartographic contours -->
+ <g fill="none" stroke="#b99565" stroke-width="3" opacity=".20">
+  <path d="M735 35c35 28 45 61 29 92-15 31-2 46 38 51 42 5 61 27 53 64-8 33 7 49 48 46 31-2 52 16 48 46"/>
+  <path d="M762 20c40 37 56 74 40 110-14 34 4 56 47 60 40 4 64 28 57 70-6 34 12 54 53 54"/>
+  <path d="M38 865c48-32 92-35 130-8 35 25 58 23 79-9 20-30 50-37 82-15"/>
+  <path d="M32 906c60-40 114-42 157-11 39 28 67 23 91-14 21-31 57-42 99-24"/>
+ </g>
+ <!-- compass rose -->
+ <g transform="translate(132 155)" opacity=".68" stroke="#9e7148" fill="none">
+  <circle r="72" stroke-width="3"/><circle r="57" stroke-width="1.5"/>
+  <path d="M0-62 13-9 0 0-13-9Z M62 0 9 13 0 0 9-13Z M0 62-13 9 0 0 13 9Z M-62 0-9-13 0 0-9 13Z" fill="#d5b98c" stroke-width="2"/>
+  <path d="M0-43V43M-43 0H43M-30-30 30 30M30-30-30 30" stroke-width="1"/>
+ </g>
+ <!-- flight path -->
+ <path d="M62 415c-35 44-31 109 12 129 47 22 94-34 137-5 42 28 8 82-36 84" fill="none" stroke="#356477" stroke-width="4" stroke-dasharray="10 12" opacity=".72"/>
+ <g transform="translate(91 402) rotate(22)" fill="#31586b"><path d="M0 0 79-17 49 3 82 18 76 24 35 11 18 33 10 31 17 7Z"/></g>
+ <!-- photo postcard, paper frame -->
+ <g filter="url(#shadow)">
+  <rect x="175" y="232" width="730" height="548" rx="20" fill="url(#frame)" stroke="#c4a578" stroke-width="8"/>
+  <rect x="197" y="254" width="686" height="504" rx="11" fill="#eadfc9" stroke="#fffdf7" stroke-width="7"/>
+  <rect x="212" y="269" width="656" height="474" rx="6" fill="#f4ead7" stroke="#c5ad88" stroke-width="2"/>
+ </g>
+ <!-- translucent tape -->
+ <g opacity=".9"><path d="M174 228 295 208 309 264 190 284Z" fill="url(#tape)" stroke="#bd9a67" stroke-width="2"/><path d="M780 205 908 225 894 282 766 261Z" fill="url(#tape)" stroke="#bd9a67" stroke-width="2"/></g>
+ <!-- travel postmark -->
+ <g transform="translate(934 353)" fill="none" stroke="#a75f3c" opacity=".88">
+  <circle r="73" stroke-width="4"/><circle r="61" stroke-width="1.5" stroke-dasharray="4 5"/>
+  <path d="M72-23c54-15 63-4 81-22M73-2c58-14 66-2 84-21M73 20c55-14 66-2 84-20" stroke-width="5"/>
+  <path d="M-34 8c21-33 48-37 67-22 18 14 11 38-13 47-24 9-48-7-48-25" stroke-width="2"/>
+ </g>
+ <!-- little botanical accents -->
+ <g fill="none" stroke="#6f8766" stroke-width="4" opacity=".78">
+  <path d="M95 1010c50-84 81-123 128-165M112 982c-22-37-14-66 11-81 15 28 13 53-11 81ZM148 927c-4-39 13-62 44-66 0 31-14 55-44 66ZM179 884c5-34 28-50 58-43-9 29-28 44-58 43Z"/>
+  <path d="M983 1010c-50-84-81-123-128-165M966 982c22-37 14-66-11-81-15 28-13 53 11 81ZM930 927c4-39-13-62-44-66 0 31 14 55 44 66Z"/>
+ </g>
+ <g fill="#c77e5b" opacity=".8"><circle cx="126" cy="840" r="8"/><circle cx="151" cy="825" r="6"/><circle cx="943" cy="847" r="8"/><circle cx="919" cy="831" r="6"/></g>
+ <!-- destination silhouettes along lower edge -->
+ <g fill="#a96e4a" opacity=".78">
+  <path d="M30 1216h170v-13h-12v-75h-7v-26h-9v26h-7v75h-16v-103h-8v-23h-9v23h-8v103h-15v-63h-7v-19h-8v19h-7v63H30Z"/>
+  <path d="M208 1216v-76h16v-35h18v-22h14v22h18v35h16v76h-82Zm18-76h16v-35h-16v35Zm34 0h16v-35h-16v35Z"/>
+  <path d="M354 1216v-118h12v-18h15v18h12v118h-39Zm-12-118 32-42 32 42h-64Z"/>
+  <path d="M470 1216v-35h18v-20h10v-21h10v21h10v20h18v35Z"/>
+  <path d="M587 1216v-105h20v-25h8v-42h8v42h8v25h20v105h-64Zm21-105h20v-25h-20v25Z"/>
+  <path d="M710 1216v-70h19v-26h10v-23h10v23h10v26h19v70h-68Zm-8-70h84v8h-84Z"/>
+  <path d="M843 1216v-82h14v-25h10v-28h12v28h10v25h14v82h-60Z"/>
+  <path d="M940 1216v-64h16v-24h12v-23h12v23h12v24h16v64h-68Z"/>
+ </g>
+ <path d="M22 1220H1058" stroke="#9d744d" stroke-width="3" opacity=".7"/>
+ <g fill="#6b8c72" opacity=".82"><path d="M0 1350c42-65 73-82 118-70 42 11 68 39 102 70ZM1080 1350c-42-65-73-82-118-70-42 11-68 39-102 70Z"/></g>
+</svg>
