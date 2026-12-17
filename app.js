@@ -57,21 +57,12 @@
 
       const actionCell = makeElement("td", "birthday-download-cell");
       const download = makeElement("a", "birthday-download-link", "Download poster");
+      download.href = "#";
       download.setAttribute("aria-label", "Download birthday poster for " + (post.name || "Birthday Star"));
-      if (post.poster_file_url) {
-        // Use the exact approved image file, without regenerating or changing its pixels.
-        const fileUrl = new URL(post.poster_file_url);
-        fileUrl.searchParams.set("download", "1");
-        download.href = fileUrl.toString();
-        download.target = "_blank";
-        download.rel = "noopener noreferrer";
-      } else {
-        download.href = "#";
-        download.addEventListener("click", (event) => {
-          event.preventDefault();
-          downloadPost(index);
-        });
-      }
+      download.addEventListener("click", (event) => {
+        event.preventDefault();
+        downloadPost(index);
+      });
       actionCell.appendChild(download);
 
       // Only load a source portrait for posts that still use the generated-poster fallback.
@@ -194,6 +185,63 @@
     const post = currentPosts[index];
     if (!post) return;
 
+    const name = String(post.name || "Birthday Star");
+    const safeName = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\\s+/g, "-") || "birthday";
+    const filename = safeName + "-birthday-wish.png";
+
+    // Approved posters are served from this website's own origin.
+    // Fetching as a Blob makes iPhone Home Screen saving work without a third-party preview redirect.
+    if (post.poster_file_url) {
+      try {
+        const posterUrl = new URL(post.poster_file_url, document.baseURI);
+        if (posterUrl.origin !== window.location.origin) {
+          throw new Error("The poster file is not hosted on this website.");
+        }
+        const response = await fetch(posterUrl.toString(), { cache: "no-store" });
+        if (!response.ok) throw new Error("The poster file could not be downloaded (HTTP " + response.status + ").");
+        const contentType = (response.headers.get("content-type") || "").toLowerCase();
+        if (!contentType.includes("image/png")) {
+          throw new Error("The poster link did not return a PNG image.");
+        }
+        const blob = await response.blob();
+        if (!blob.size) throw new Error("The poster file is empty.");
+
+        if (isHomeScreenApp()) {
+          const imageFile = new File([blob], filename, { type: "image/png" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+            try {
+              await navigator.share({
+                files: [imageFile],
+                title: "Birthday wish for " + name,
+                text: "Save or share this birthday poster."
+              });
+            } catch (shareError) {
+              if (shareError && shareError.name !== "AbortError") {
+                showSaveImagePreview(blob, filename);
+              }
+            }
+          } else {
+            showSaveImagePreview(blob, filename);
+          }
+          return;
+        }
+
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = objectUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+        return;
+      } catch (error) {
+        console.error("Approved poster download failed:", error);
+        alert("The approved poster could not be loaded. Please check your connection and try again. " + (error && error.message ? error.message : ""));
+        return;
+      }
+    }
+
     const photo = document.querySelectorAll(".photo")[index];
     if (photo && !photo.complete) {
       await Promise.race([
@@ -218,10 +266,6 @@
       alert("The birthday poster could not be created: " + (error && error.message ? error.message : "Please refresh and try again."));
       return;
     }
-
-    const name = String(post.name || "Birthday Star");
-    const safeName = name.replace(/[^a-z0-9-_ ]/gi, "").trim().replace(/\\s+/g, "-") || "birthday";
-    const filename = safeName + "-birthday-wish.png";
 
     let blob;
     try {
