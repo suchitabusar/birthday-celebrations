@@ -1,14 +1,14 @@
 {
-  "published_for": "2026-12-16",
+  "published_for": "2026-12-17",
   "posts": [
     {
-      "name": "Priya",
-      "date": "2026-12-16",
-      "message": "Wishing you a day as lovely as your smile, filled with laughter, little surprises and people who make you feel special. May the year ahead bring you beautiful memories, exciting adventures and every reason to shine!",
-      "photo": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=1200&auto=format&fit=crop&q=85",
-      "poster_style": "jaipur",
-      "demo_only": true,
-      "poster_file_url": "./assets/priya-approved-poster.png"
+      "name": "Astha",
+      "date": "2026-12-17",
+      "date_of_birth": "2026-12-17",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/d71f05c3-5860-45f5-9007-f42b8e956873.jpg",
+      "poster_style": "travel-explorer",
+      "design_id": "d71f05c3-5860-45f5-9007-f42b8e956873"
     }
   ]
 }
