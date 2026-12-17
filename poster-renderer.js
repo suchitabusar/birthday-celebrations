@@ -115,7 +115,7 @@
     text(c, name + "!", 540, 833, 800, 68, 38, "bold italic", SERIF, "#a75f3c");
 
     // Birthday wish and date are kept in their own uncluttered reading area.
-    message(c, msg, 130, 912, 820, 125, "#31566a", SERIF, "center");
+    message(c, msg, 540, 912, 820, 125, "#31566a", SERIF, "center");
     text(c, date.toUpperCase(), 540, 1092, 820, 25, 18, "700", SANS, "#31566a");
     text(c, "PASSPORT TO A WONDERFUL YEAR", 540, 1150, 700, 18, 14, "700", SANS, "#a75f3c");
 
