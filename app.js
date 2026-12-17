@@ -53,7 +53,7 @@
     currentPosts.forEach((post, index) => {
       const row = document.createElement("tr");
       row.appendChild(makeElement("td", "birthday-name", post.name || "Birthday Star"));
-      row.appendChild(makeElement("td", "birthday-date", displayDate(post.date)));
+      row.appendChild(makeElement("td", "birthday-date", displayDate(post.date_of_birth || post.date)));
 
       const actionCell = makeElement("td", "birthday-download-cell");
       const download = makeElement("a", "birthday-download-link", "Download poster");
