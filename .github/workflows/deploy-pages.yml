@@ -25,6 +25,16 @@ jobs:
       - name: Check out website
         uses: actions/checkout@v4
 
+      - name: Add Priya's approved poster to the website
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl --fail --location --silent --show-error --retry 3 --retry-delay 2 \
+            "https://xebiagroup-my.sharepoint.com/:i:/g/personal/suchita_khandelwal_xebia_com/IQBiGG7DOdv2S4KKCJVAQkGiAdLqumujsyVTz0cB8nes9M4?download=1" \
+            --output assets/priya-approved-poster.png
+          echo "a9cd3aa2b26a8bd47bfcfb87dafb63f6a28e6bcbb9a049518d0400ecdbad922d  assets/priya-approved-poster.png" | sha256sum --check
+          test "$(file --brief --mime-type assets/priya-approved-poster.png)" = "image/png"
+
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
