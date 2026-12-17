@@ -25,6 +25,24 @@ jobs:
       - name: Check out website
         uses: actions/checkout@v4
 
+      - name: Validate birthday poster code and artwork
+        run: |
+          node --check app.js
+          node --check poster-renderer.js
+          test -s assets/jaipur-poster-background.svg
+          test -s assets/travel-explorer-template.svg
+          for file in \\
+            assets/poster-templates/royal-heritage.svg \\
+            assets/poster-templates/modern-minimal.svg \\
+            assets/poster-templates/festive-confetti.svg \\
+            assets/poster-templates/nature-garden.svg \\
+            assets/poster-templates/starlit-celebration.svg \\
+            assets/poster-templates/artistic-watercolour.svg \\
+            assets/poster-templates/polaroid-memories.svg \\
+            assets/poster-templates/golden-luxe.svg; do
+            test -s "$file"
+          done
+
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
