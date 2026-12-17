@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -25,15 +25,21 @@ jobs:
       - name: Check out website
         uses: actions/checkout@v4
 
-      - name: Add Priya's approved poster to the website
+      - name: Import Priya's approved poster once and verify it
+        if: ${{ !hashFiles('assets/priya-approved-poster.png') }}
+        env:
+          POSTER_DOWNLOAD_URL: "https://sdmntprindiasocentral.oaiusercontent.com/files/00000000-2708-8211-97c7-374d363f1c29/raw?se=2026-12-17T07%3A27%3A38Z&sp=r&sv=2026-06-06&sr=b&scid=c5c1528c-d14e-587e-aa2f-69964a20f867&skoid=5939c452-ea83-4420-b5b4-21182254a5d3&sktid=a48cca56-ea6d-484e-a814-9c849652bcb3&skt=2026-12-17T06%3A08%3A29Z&ske=2026-12-18T06%3A08%3A29Z&sks=b&skv=2026-06-06&sig=/tDbHLzlfV7igOoQ7jmsSgVjYwrnaW4n4C428Zg3/sg%3D"
         run: |
           set -euo pipefail
           mkdir -p assets
-          curl --fail --location --silent --show-error --retry 3 --retry-delay 2 \
-            "https://xebiagroup-my.sharepoint.com/:i:/g/personal/suchita_khandelwal_xebia_com/IQBiGG7DOdv2S4KKCJVAQkGiAdLqumujsyVTz0cB8nes9M4?download=1" \
-            --output assets/priya-approved-poster.png
+          curl --fail --location --silent --show-error --retry 2 --retry-delay 1 "$POSTER_DOWNLOAD_URL" --output assets/priya-approved-poster.png
           echo "a9cd3aa2b26a8bd47bfcfb87dafb63f6a28e6bcbb9a049518d0400ecdbad922d  assets/priya-approved-poster.png" | sha256sum --check
           test "$(file --brief --mime-type assets/priya-approved-poster.png)" = "image/png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/priya-approved-poster.png
+          git commit -m "Add exact approved Priya poster PNG"
+          git push origin HEAD:main
 
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
