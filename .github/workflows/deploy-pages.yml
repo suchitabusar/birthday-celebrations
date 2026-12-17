@@ -31,17 +31,14 @@ jobs:
           node --check poster-renderer.js
           test -s assets/jaipur-poster-background.svg
           test -s assets/travel-explorer-template.svg
-          for file in \\
-            assets/poster-templates/royal-heritage.svg \\
-            assets/poster-templates/modern-minimal.svg \\
-            assets/poster-templates/festive-confetti.svg \\
-            assets/poster-templates/nature-garden.svg \\
-            assets/poster-templates/starlit-celebration.svg \\
-            assets/poster-templates/artistic-watercolour.svg \\
-            assets/poster-templates/polaroid-memories.svg \\
-            assets/poster-templates/golden-luxe.svg; do
-            test -s "$file"
-          done
+          test -s assets/poster-templates/royal-heritage.svg
+          test -s assets/poster-templates/modern-minimal.svg
+          test -s assets/poster-templates/festive-confetti.svg
+          test -s assets/poster-templates/nature-garden.svg
+          test -s assets/poster-templates/starlit-celebration.svg
+          test -s assets/poster-templates/artistic-watercolour.svg
+          test -s assets/poster-templates/polaroid-memories.svg
+          test -s assets/poster-templates/golden-luxe.svg
 
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
