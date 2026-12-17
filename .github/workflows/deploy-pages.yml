@@ -33,3 +33,26 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Send birthday push notification
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'Publish birthday wishes for today')
+        env:
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          ONESIGNAL_APP_ID: "0fe0bd52-4c86-4b60-98fc-4612fff6ec9a"
+        run: |
+          if [ -z "$ONESIGNAL_REST_API_KEY" ]; then
+            echo "ONESIGNAL_REST_API_KEY is not configured; skipping push notification."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.onesignal.com/notifications" \
+            --header "Authorization: Key $ONESIGNAL_REST_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{
+              "app_id": "'"$ONESIGNAL_APP_ID"'",
+              "included_segments": ["All"],
+              "headings": {"en": "Birthday wishes are here!"},
+              "contents": {"en": "Open Birthday Celebrations to see today's special wishes."},
+              "url": "https://suchitabusar.github.io/birthday-celebrations/"
+            }'
