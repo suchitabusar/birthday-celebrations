@@ -54,10 +54,8 @@
     } else rounded(c, -w / 2, -h / 2, w, h, radius || 18);
   }
   function drawPhotoCover(c, img, w, h, zoom) {
-    if (!img || !img.complete || !img.naturalWidth) {
-      const g = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      g.addColorStop(0, "#d6c1b7"); g.addColorStop(1, "#9fb6a7");
-      c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h); return;
+    if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) {
+      throw new Error("The original birthday photograph is unavailable. Poster generation was stopped to avoid a substitute image.");
     }
     const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (zoom || 1);
     const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
