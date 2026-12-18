@@ -26,6 +26,7 @@
     c.restore();}
   function fit(c,t,w,size,min,weight,font){let z=size;while(z>min){c.font=weight+" "+z+"px "+font;if(c.measureText(t).width<=w)break;z-=2;}return z;}
   function text(c,t,x,y,w,size,min,weight,font,color,align){const z=fit(c,String(t||""),w,size,min,weight,font);c.font=weight+" "+z+"px "+font;c.fillStyle=color;c.textAlign=align||"center";c.textBaseline="middle";c.fillText(String(t||""),x,y,w);}
+  const drawText = text;
   function wrap(c,t,w,font){c.font=font;const lines=[];let line="";String(t||"").trim().split(/\s+/).forEach(word=>{const next=line?line+" "+word:word;if(line&&c.measureText(next).width>w){lines.push(line);line=word;}else line=next;});if(line)lines.push(line);return lines;}
   function message(c,t,x,y,w,h,color,font,align,maxSize){let size=maxSize||29,lines=[];while(size>=15){lines=wrap(c,t,w,"400 "+size+"px "+font);if(lines.length*(size+12)<=h)break;size--;}if(lines.length>7){lines=lines.slice(0,7);lines[6]=lines[6].slice(0,Math.max(3,lines[6].length-3))+"…";}c.font="400 "+size+"px "+font;c.fillStyle=color;c.textAlign=align||"center";c.textBaseline="top";lines.forEach((line,i)=>c.fillText(line,x,y+i*(size+12),w));}
   function dateLabel(v){const p=String(v||"").slice(0,10).split("-").map(Number);if(p.length!==3||!p[0]||!p[1]||!p[2])return String(v||"");return new Date(Date.UTC(p[0],p[1]-1,p[2])).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});}
