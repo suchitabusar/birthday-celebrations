@@ -1,14 +1,104 @@
 {
-  "published_for": "2026-12-17",
+  "published_for": "2026-12-18",
   "posts": [
     {
       "name": "Astha",
-      "date": "2026-12-17",
-      "date_of_birth": "2026-12-17",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
       "message": "Wishing you a lot of health, success and happiness",
-      "photo": "./assets/birthday-photos/d71f05c3-5860-45f5-9007-f42b8e956873.jpg",
+      "photo": "./assets/birthday-photos/d6a29309-c588-4ed7-9a09-720782d21711.jpg",
+      "poster_style": "jaipur-floral",
+      "design_id": "d6a29309-c588-4ed7-9a09-720782d21711"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/ef057e1c-e4ff-46e0-be12-cbbfe6838d31.jpg",
+      "poster_style": "royal-heritage",
+      "design_id": "ef057e1c-e4ff-46e0-be12-cbbfe6838d31"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/c1fe3933-1121-4aa4-b892-14ddb468f84c.jpg",
+      "poster_style": "modern-minimal",
+      "design_id": "c1fe3933-1121-4aa4-b892-14ddb468f84c"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/d890369d-d1b3-48b4-9908-64c75a0043f9.jpg",
       "poster_style": "travel-explorer",
-      "design_id": "d71f05c3-5860-45f5-9007-f42b8e956873"
+      "design_id": "d890369d-d1b3-48b4-9908-64c75a0043f9"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/76143ed0-7dcf-4e43-ab20-77fc728fd19c.jpg",
+      "poster_style": "festive-confetti",
+      "design_id": "76143ed0-7dcf-4e43-ab20-77fc728fd19c"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/54d80157-794d-48d9-8e81-2d167502b31c.jpg",
+      "poster_style": "nature-garden",
+      "design_id": "54d80157-794d-48d9-8e81-2d167502b31c"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/41b5dd43-ad21-4284-9937-06e30a2e0a5a.jpg",
+      "poster_style": "starlit-celebration",
+      "design_id": "41b5dd43-ad21-4284-9937-06e30a2e0a5a"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/fa23cffc-e6cf-4e15-9ed9-80e0a8675896.jpg",
+      "poster_style": "artistic-watercolour",
+      "design_id": "fa23cffc-e6cf-4e15-9ed9-80e0a8675896"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/678de210-dca9-40cc-ad70-d2bc5ff0fb76.jpg",
+      "poster_style": "polaroid-memories",
+      "design_id": "678de210-dca9-40cc-ad70-d2bc5ff0fb76"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/78fe8337-c353-47d1-9d27-946dc39c6d21.jpg",
+      "poster_style": "golden-luxe",
+      "design_id": "78fe8337-c353-47d1-9d27-946dc39c6d21"
+    },
+    {
+      "name": "Astha",
+      "date": "2026-12-18",
+      "date_of_birth": "2026-12-18",
+      "message": "Wishing you a lot of health, success and happiness",
+      "photo": "./assets/birthday-photos/02d056b6-551b-48c0-a25a-f60471e79e6f.jpg",
+      "poster_style": "polaroid-memories",
+      "design_id": "02d056b6-551b-48c0-a25a-f60471e79e6f"
     }
   ]
 }
